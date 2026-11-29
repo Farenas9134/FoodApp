@@ -2,7 +2,7 @@ import requests
 import json
 import time
 
-from api_key_ig import API_KEY
+# from api_key_ig import API_KEY
 from recipe_cleanup import *
 
 """

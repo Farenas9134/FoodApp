@@ -3,7 +3,7 @@ import emoji
 import re
 import unicodedata
 
-from recipe_extraction_vars import INGREDIENT_HEADERS, INSTRUCTION_HEADERS, UNITS, UNIT_PATTERN, UNIT_ALIASES, QUANTITY_PATTERN, INGREDIENT_PATTERN, fractions
+from recipe_extraction_vars import INGREDIENT_HEADERS, INSTRUCTION_HEADERS, UNITS, UNIT_PATTERN, UNIT_ALIASES, QUANTITY_PATTERN, INGREDIENT_PATTERN, fractions, COOKING_VERBS_RE, PROMO_LINE_RE, INLINE_SEASONING_RE, SEASONING_REF_RE
 
 """
     This function cleans up captions by removing URLs, standardizing bullet points, and 
@@ -33,6 +33,9 @@ def cleanup_caption(caption):
     # Removing excessive blank lines (more than 3 blank lines)
     caption = re.sub(r"\n{3,}", "\n\n", caption)
 
+    # Strip markdown bold wrappers like **text**
+    caption = re.sub(r"\*{2,}", "", caption)
+
     return caption.strip()
 
 """
@@ -44,9 +47,50 @@ def normalize_header(line):
 
     return line
 
+"""
+    Helper function to seperate headers like 'for the ___', 'to assemble ___', etc. from ingredients
+    Def not the best but eh
+"""
 def is_ingredient_header(line):
+    clean = line.strip()
 
-    return 0
+    if clean.endswith(":"):
+        return True
+
+    # Matches "Ingredients: (Chicken)", "For the sauce:", "To assemble", etc.
+    if re.match(
+        r"^(?:ingredients?\b.*|for\s+the\s+.+|to\s+(?:assemble|serve|garnish|top|marinate))\s*:?$",
+        clean,
+        re.IGNORECASE,
+    ):
+        return True
+
+    return False
+
+"""
+    Helper function to find instructions when no header present
+"""
+def looks_like_instructions(line: str):
+    stripped = line.strip()
+    # Bulleted line (-, 1, 1/2) prob ingredient
+    if re.match(r"^(?:[-*•▪◦]|\d+[/.]?\d*\s)", stripped):
+        return False
+    # Inline seasonings are ingreds
+    if re.match(r"^season\b.+\bwith\b", stripped, re.IGNORECASE):
+        return False
+    # Long sentence or cooking verb? Prob instruction
+    if COOKING_VERBS_RE.match(stripped):
+        return True
+    if "." in stripped and len(stripped.split()) >= 4:
+        return True
+    return False
+
+def looks_like_ingredient(line: str):
+    stripped = line.strip()
+    # Starts with bullet or number/fraction
+    if re.match(r"^(?:[-*•▪◦]|\d+(?:[./]\d+)?\s)", stripped):
+        return True
+    return False
 
 """
     This function identifies ingredient and instruction sections
@@ -60,24 +104,51 @@ def find_sections(caption):
     }
 
     current_section = None
+    explicit_instructions = False
 
     for line in caption.splitlines():
-        clean_line = normalize_header(line)
+        raw = line.strip()
+        if not raw: continue
 
-        if clean_line in INGREDIENT_HEADERS:
+        # Skip credits
+        if PROMO_LINE_RE.match(raw): continue
+
+        clean_line = normalize_header(raw)
+
+        if clean_line in INGREDIENT_HEADERS or re.match(r"^ingredients?\b", clean_line):
             current_section = "ingredients_text"
+            explicit_instructions = False
             continue
 
         if clean_line in INSTRUCTION_HEADERS:
             current_section = "instructions_text"
+            explicit_instructions = True
             continue
 
-        if clean_line in ["notes", "nutrition", "tips", "storage"]:
-            current_section = None
+        if clean_line in ["notes", "important notes", "nutrition", "tips", "storage"]:
+            if clean_line in ["notes", "important notes", "tips"]:
+                current_section = "instructions_text"
+                explicit_instructions = True
+            else:
+                current_section = None
             continue
 
-        if line.strip() and current_section:
-            sections[current_section].append(line.strip())
+        if (
+            current_section == "ingredients_text"
+            and sections["ingredients_text"]
+            and looks_like_instructions(raw)
+        ):
+            current_section = "instructions_text"
+
+        elif (
+            current_section == "instructions_text"
+            and not explicit_instructions
+            and looks_like_ingredient(raw)
+        ):
+            current_section = "ingredients_text"
+
+        if raw and current_section:
+            sections[current_section].append(raw)
 
     return {
         "ingredients_text": "\n".join(sections["ingredients_text"]),
@@ -91,57 +162,64 @@ def find_sections(caption):
 
     Not necessarily needed at the moment but could be used in the future
 """
-# def parse_ingredient(line):
+def parse_ingredient(line):
 
-#     line = re.sub(r"^\s*(?:[-*•]\s*|\d+[.)]\s*)", "", line)
+    line = re.sub(r"^\s*(?:[-*•]\s*|\d+[.)]\s*)", "", line)
 
-#     if not line:
-#         return None
+    if not line:
+        return None
 
-#     match = INGREDIENT_PATTERN.match(line)
+    match = INGREDIENT_PATTERN.match(line)
 
-#     if not match:
-#         return {
-#             "quantity": None,
-#             "unit": None,
-#             "name": line,
-#             "original": line
-#         }
+    if not match:
+        return {
+            "quantity": None,
+            "unit": None,
+            "name": line,
+            "original": line
+        }
 
-#     quantity = match.group("quantity")
-#     unit = match.group("unit")
-#     name = match.group("name")
-#     name = name.strip(" ,")
+    quantity = match.group("quantity")
+    unit = match.group("unit")
+    name = match.group("name")
+    name = name.strip(" ,")
 
-#     return {
-#         "quantity": quantity,
-#         "unit": unit.lower() if unit else None,
-#         "name": name,
-#         "original": line
-#     }
+    return {
+        "quantity": quantity,
+        "unit": unit.lower() if unit else None,
+        "name": name,
+        "original": line
+    }
 
 """
     Extracts only the ingredients from the ingredients_text section of the caption
 """
 def extract_ingredients(ingredients_text):
-    
     ingredients = []
 
     for line in ingredients_text.splitlines():
         line = line.strip()
 
-        if not line:
+        if not line or is_ingredient_header(line):
             continue
 
-        line = re.sub(r"^\s*(?:[-*•]\s*|\d+[.)]\s*)", "", line)
+        # Attempt to strip '1. ', '2) ', '- ', and ect. from ingredients
+        line = re.sub(r"^\s*(?:[-*•▪◦]\s*|\d+[.)](?!\d)\s*)", "", line)
+        if not line:
+            continue
+        if SEASONING_REF_RE.match(line):
+            continue
 
+        seasoning_match = INLINE_SEASONING_RE.match(line)
+        if seasoning_match:
+            raw_items = seasoning_match.group(1).split(",")
+            for raw_item in raw_items:
+                clean_item = raw_item.strip()
+                if clean_item:
+                    ingredients.append(clean_item)
+            continue
 
         ingredients.append(line)
-
-        # ingredient = parse_ingredient(line)
-
-        # if ingredient:
-        #     ingredients.append(ingredient)
 
     return ingredients
 
@@ -163,20 +241,27 @@ def extract_instructions(instructions_text):
             continue
 
         # Getting rid of numbers or bullet points
-        line = re.sub(r"^(?:\d+[.)]\s*|[-*•▪◦]\s*)", "", line).strip()
+        line = re.sub(r"^\s*(?:\d+[.)](?!\d)\s*|[-*•▪◦]\s*)", "", line).strip()
 
         if line:
             steps.append(line)
 
-        # If instructions are a long paragraph
-        # Potential issue if a step has multiple sentences
-        if len(lines) == 1:
-            sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9])", steps[0])
+    if len(lines) == 1 and len(steps) == 1:
+        sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9])", steps[0])
 
-            if len(sentences) > 1:
-                steps = sentences
+        if len(sentences) > 1:
+            steps = sentences
 
-        return steps
+    return steps
+
+"""
+    Extracts a recipe title from first line in clean caption. NOT GOOD AT ALL
+"""
+def extract_recipe_title(caption):
+    for line in caption.splitlines():
+        line = line.strip()
+        if not line: continue
+        return line
 
 """
     Normalizes each recipe so they all use the same unit representation

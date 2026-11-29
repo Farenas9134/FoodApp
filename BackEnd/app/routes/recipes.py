@@ -7,6 +7,7 @@ from ..models import Recipe, Ingredient, RecipeIngredient
 from ..extensions import db
 from ingredient_parser import parse_ingredient
 from ..utils.decorators import admin_required
+from ..utils.recipe_extractor import extract_recipe_from_url, ExtractionError, clean_url
 
 recipes_db = Blueprint('recipes', __name__)
 
@@ -164,6 +165,63 @@ def submit_recipe():
           "message":"Recipe created successfully",
           "recipe": new_recipe.to_dict()
      }), 201
+
+@recipes_db.route('recipes/extract', methods=['POST'])
+@login_required
+def extract_recipe():
+     """
+          Extracts recipe fields from a supported URL and returns pre-filled recipe form
+
+          Auth: login required
+          Body: { "url": "https://..."}
+          Returns: 
+               200: {'message':'Success/Recipe Exists'}
+               400 / 404 / 422 / 500: {"error": str, "recipe": dict}
+     """
+     data = request.get_json()
+     if not isinstance(data, dict):
+          return jsonify({
+               "error": "Request body must be valid JSON",
+               "details": "Expected JSON object with a 'url' field."
+          }), 400
+
+     raw_url = data.get('url', '').strip()
+     if not raw_url:
+          return jsonify({
+               "error": "URL is required",
+               "details": "Provide a non-empty 'url' string"
+          }), 400
+
+     try:
+          # Check DB if url exists in recipe record
+          recipe_url = clean_url(raw_url)
+          existing_recipe = Recipe.query.filter_by(source_url=recipe_url).first()
+
+          if existing_recipe:
+               return jsonify({
+                    "message": "This recipe already exists!",
+                    "recipe": existing_recipe.to_dict()
+               }), 200
+
+          # If not run Apify actor
+          extracted_recipe_template = extract_recipe_from_url(recipe_url)
+
+          return jsonify({
+               "message": "Successfully created recipe template!",
+               "recipe": extracted_recipe_template
+          }), 200
+
+     except ExtractionError as e:
+          return jsonify({
+               "error": e.message,
+               "details": e.details
+          }), e.status_code
+
+     except Exception as e:
+          return jsonify({
+               "error": "Unexpected error while extracting recipe",
+               "details": str(e)
+          }), 500
 
 @recipes_db.route('/recipes', methods=["GET"])
 def get_recipes():

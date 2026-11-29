@@ -93,3 +93,24 @@ fractions = {
     "⅝": " 5/8",
     "⅞": " 7/8",
 }
+
+COOKING_VERBS_RE = re.compile(
+    r"^(?:marinate|preheat|heat|bake|broil|cook|mix|stir|whisk|combine|add|put|place|pour|season|chop|slice|dice|serve|let|cover|simmer|boil|fry|saute|sauté|roast|grill|toss|fold|roll|spread)\b",
+    re.IGNORECASE,
+)
+
+PROMO_LINE_RE = re.compile(
+    r"^(?:follow\s+@|cre(?:dit)?\s*(?:by|:)\s*@|via\s+@|recipe\s+by\s+@)",
+    re.IGNORECASE,
+)
+
+INLINE_SEASONING_RE = re.compile(
+    r"^season\b[^:]+:\s*(.+)$",
+    re.IGNORECASE,
+)
+
+# Matches cross-references like "Season Flour Mixture With Same Seasonings As Above"
+SEASONING_REF_RE = re.compile(
+    r"^season\b.+\bwith\b.+\b(?:same|above|listed)\b",
+    re.IGNORECASE,
+)
