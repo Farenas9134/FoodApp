@@ -11,12 +11,13 @@ import pytest
 from app import create_app
 from app.extensions import db
 from app.models import User
+from werkzeug.security import generate_password_hash
 
 @pytest.fixture(scope='function')
 def app():
     """Creates a fresh Flask app and isolated in-memory DB for each test"""
     test_config = {
-        'TESTING':True,
+        'TESTING': True,
         # runs purely in RAM
         'SQLALCHEMY_DATABASE_URI':'sqlite:///:memory:',
         # disable CSRF tokens during route testing (Flask default authentication security, but not needed here for tests)
@@ -24,10 +25,16 @@ def app():
     }
     
     flask_app = create_app(test_config)
+    # flask_app.config.update(TESTING=True)
 
     # Create all database tables in RAM once for the entire test session
     with flask_app.app_context():
         db.create_all()
+        # Test user
+        db.session.add(User(
+            name="test", email="test@test.com",
+            password=generate_password_hash("fluffy-bunny")
+        ))
         yield flask_app
         db.session.remove()
         db.drop_all()

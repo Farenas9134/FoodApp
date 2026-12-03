@@ -3,7 +3,7 @@ import emoji
 import re
 import unicodedata
 
-from recipe_extraction_vars import INGREDIENT_HEADERS, INSTRUCTION_HEADERS, UNITS, UNIT_PATTERN, UNIT_ALIASES, QUANTITY_PATTERN, INGREDIENT_PATTERN, fractions, COOKING_VERBS_RE, PROMO_LINE_RE, INLINE_SEASONING_RE, SEASONING_REF_RE
+from .recipe_extraction_vars import INGREDIENT_HEADERS, INSTRUCTION_HEADERS, UNITS, UNIT_PATTERN, UNIT_ALIASES, QUANTITY_PATTERN, INGREDIENT_PATTERN, fractions, COOKING_VERBS_RE, PROMO_LINE_RE, INLINE_SEASONING_RE, SEASONING_REF_RE
 
 """
     This function cleans up captions by removing URLs, standardizing bullet points, and 

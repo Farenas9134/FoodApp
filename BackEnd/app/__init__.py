@@ -32,11 +32,11 @@ def create_app(test_config=None):
     app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY')
     app.config['SQLALCHEMY_DATABASE_URI'] = db_uri
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-    app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
-        "pool_size": 5,
-        "max_overflow": 10,
-        "pool_recycle": 300,
-    }
+    # app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
+    #     "pool_size": 20,
+    #     "max_overflow": 10,
+    #     "pool_recycle": 300,
+    # }
 
     # Cookies
     app.config.update(

@@ -2,7 +2,7 @@
 import "../css/ResetPassword.css";
 import { useState } from "react"; 
 import { useNavigate } from "react-router-dom";
-import { api } from "../components/api";
+import { api, ApiError } from "../components/api";
 // @ts-ignore
 import dessert from "../assets/foodPics/dessert.jpg"; 
 
@@ -41,30 +41,25 @@ function ResetPassword() {
         setLoading(true);
 
         try {
-            const response = await fetch('api/reset-password', {
+            const data = await api<{ message: string}>('/reset-password', {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
                 body: JSON.stringify({
                     token,
                     password
                 }),
             });
 
-            const data = await response.json();
-
-            if (!response.ok) {
-                setError(data.message || "Invalid email or invalid token. Please try again.");
-                return;
-            }
-
             setMesssage(data.message);
             setPassword("");
             setConfirmPassword("");
 
             navigate("/login");
-        } catch {
+        } catch (error) {
+            if (error instanceof ApiError) {
+                setError(error.message)
+            } else {
+                setError("Reset failed.")
+            }
             setError("Unable to connect. Please try again.");
         } finally {
             setLoading(false);

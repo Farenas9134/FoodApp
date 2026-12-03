@@ -6,7 +6,7 @@ from apify_client._models import Run
 import json
 from pathlib import Path
 
-from recipe_cleanup import *
+from .recipe_cleanup import *
 
 """
     FIX FOLDER STRUCTURE LATER BUT AS OF NOW RUN THIS FILE IN PARENT DIR w/:
