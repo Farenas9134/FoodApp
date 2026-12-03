@@ -48,7 +48,7 @@ def create_app(test_config=None):
         PERMANENT_SESSION_LIFETIME=timedelta(days=7),
 
         # Remember me cookies
-        REMEMBER_COOKIE_SAMESITE="None",
+        REMEMBER_COOKIE_SAMESITE=samesite,
         REMEMBER_COOKIE_SECURE=is_prod,
         REMEMBER_COOKIE_HTTPONLY=True,
         REMEMBER_COOKIE_DURATION=timedelta(days=7),

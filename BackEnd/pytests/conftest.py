@@ -25,12 +25,10 @@ BASE_CONFIG = {
     "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
 }
 
-@pytest.fixture(scope='function')
 def build_app(**overrides):
     """Creates a fresh Flask app and isolated in-memory DB for each test"""
     flask_app = create_app({**BASE_CONFIG, **overrides})
 
-    # Create all database tables in RAM once for the entire test session
     with flask_app.app_context():
         db.create_all()
         # Test user

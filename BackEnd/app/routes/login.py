@@ -121,7 +121,7 @@ def login_post():
     username = data.get("username")
     password = data.get("password")
     # Check whether or not user wants to be remembered and not have to login again when reopening page
-    remember = data.get("remember") is True
+    remember = data.get("remember") 
 
     # If email/username or password are missing
     if not isinstance(username,str) or not isinstance(password, str) or not username.strip() or not password:
