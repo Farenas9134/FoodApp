@@ -5,11 +5,21 @@ from datetime import datetime, timedelta, timezone
 from app.extensions import db
 from app.models import User
 
-# ------- FUNCTIONS THAT ARE CALLED THROUGHOUT TESTS, NOT TESTS -------
-def get_csrf(test_client):
-    return test_client.get("/csrf").json["csrf_token"]
+PREFIX = "/api"
+USER = "test"
+EMAIL = "test@test.com"
+PASSWORD = "fluffy-bunny"
 
-def login(test_client, password="fluffy-bunny", remember=False, username="test"):
+# ------- FUNCTIONS THAT ARE CALLED THROUGHOUT TESTS, NOT TESTS -------
+@pytest.fixture
+def test_client(csrf_client):
+    """Create a client with a CSRF token to test authorization"""
+    return csrf_client
+
+def get_csrf(test_client):
+    return test_client.get("/api/csrf").json["csrf_token"]
+
+def login(test_client, password=PASSWORD, remember=False, username=USER):
     return test_client.post(
         "/login",
         json={"username":username, "password": password, "remember": remember},
@@ -21,106 +31,106 @@ def set_cookies(response):
 
 # --------- CSRF TESTS ---------
 def test_post_with_missing_csrf_is_rejected(test_client):
-    req = test_client.post("/login", json={"username": "test", "password": "fluffy-bunny"})
+    req = test_client.post("/api/login", json={"username": "test", "password": "fluffy-bunny"})
     assert req.status_code == 400
     assert req.is_json
 
-# def test_login_sets_httponly_session_cookie(test_client):
-#     req = login(test_client)
-#     assert req.status_code == 200
-#     session_cookies = [c for c in set_cookies(req) if c.startswith("session=")]
-#     assert session_cookies and "HttpOnly" in session_cookies[0]
+def test_login_sets_httponly_session_cookie(test_client):
+    req = login(test_client)
+    assert req.status_code == 200
+    session_cookies = [c for c in set_cookies(req) if c.startswith("session=")]
+    assert session_cookies and "HttpOnly" in session_cookies[0]
 
-# def test_remember_cookies_when_requested(test_client):
-#     # When client does not select "Remember Me"
-#     req = login(test_client, remember=False)
-#     assert not any(c.startswith("remember_token") for c in set_cookies(req))
+def test_remember_cookies_when_requested(test_client):
+    # When client does not select "Remember Me"
+    req = login(test_client, remember=False)
+    assert not any(c.startswith("remember_token") for c in set_cookies(req))
 
-#     # When client selects "Remember Me"
-#     test_client2 = test_client.application.test_test_client()
-#     req = login(test_client2, remember=True)
-#     assert any(c.startswith("remember_token") for c in set_cookies(req))
+    # When client selects "Remember Me"
+    test_client2 = test_client.application.test_test_client()
+    req = login(test_client2, remember=True)
+    assert any(c.startswith("remember_token") for c in set_cookies(req))
 
-# def test_me_requires_login(test_client):
-#     assert test_client.get("/me").status_code == 401
-#     assert test_client.get("/me").is_json
-#     login(test_client)
-#     r = test_client.get("/me")
-#     assert r.status_code == 200
-#     assert r.json["user"]["email"] == "test@test.com"
-
-
-# def test_bad_credentials_look_identical(test_client):
-#     wrong_password = login(test_client, password="nope")
-#     no_user = login(test_client, username="ghost")
-#     assert wrong_password.status_code == no_user.status_code == 401
-#     assert wrong_password.json == no_user.json
+def test_me_requires_login(test_client):
+    assert test_client.get("/me").status_code == 401
+    assert test_client.get("/me").is_json
+    login(test_client)
+    r = test_client.get("/me")
+    assert r.status_code == 200
+    assert r.json["user"]["email"] == "test@test.com"
 
 
-# def test_login_rejects_non_string_input(test_client):
-#     r = test_client.post("/login", json={"username": 123, "password": ["x"]},
-#                     headers={"X-CSRF-Token": get_csrf(test_client)})
-#     assert r.status_code == 400
+def test_bad_credentials_look_identical(test_client):
+    wrong_password = login(test_client, password="nope")
+    no_user = login(test_client, username="ghost")
+    assert wrong_password.status_code == no_user.status_code == 401
+    assert wrong_password.json == no_user.json
 
 
-# # ---------- LOGOUT TESTS ----------
-# def test_logout_requires_post_and_ends_session(test_client):
-#     login_resp = login(test_client)
-#     assert test_client.get("/logout").status_code == 405
-
-#     r = test_client.post("/logout", headers={"X-CSRF-Token": login_resp.json["csrf_token"]})
-#     assert r.status_code == 200
-#     assert test_client.get("/me").status_code == 401
+def test_login_rejects_non_string_input(test_client):
+    r = test_client.post("/login", json={"username": 123, "password": ["x"]},
+                    headers={"X-CSRF-Token": get_csrf(test_client)})
+    assert r.status_code == 400
 
 
-# # ---------- PASSWORD RESET TESTS ----------
-# def start_reset(test_client, monkeypatch, token="fixed-token"):
-#     monkeypatch.setattr("secrets.token_urlsafe", lambda n: token)
-#     return test_client.post("/forgot-password", json={"email": "test@test.com"},
-#                        headers={"X-CSRF-Token": get_csrf(test_client)})
+# ---------- LOGOUT TESTS ----------
+def test_logout_requires_post_and_ends_session(test_client):
+    login_resp = login(test_client)
+    assert test_client.get("/logout").status_code == 405
+
+    r = test_client.post("/logout", headers={"X-CSRF-Token": login_resp.json["csrf_token"]})
+    assert r.status_code == 200
+    assert test_client.get("/me").status_code == 401
 
 
-# def reset(test_client, token, password="new-password-1"):
-#     return test_client.post("/reset-password", json={"token": token, "password": password},
-#                        headers={"X-CSRF-Token": get_csrf(test_client)})
+# ---------- PASSWORD RESET TESTS ----------
+def start_reset(test_client, monkeypatch, token="fixed-token"):
+    monkeypatch.setattr("secrets.token_urlsafe", lambda n: token)
+    return test_client.post("/forgot-password", json={"email": "test@test.com"},
+                       headers={"X-CSRF-Token": get_csrf(test_client)})
 
 
-# def test_forgot_password_response_is_generic(test_client):
-#     known = test_client.post("/forgot-password", json={"email": "test@test.com"},
-#                         headers={"X-CSRF-Token": get_csrf(test_client)})
-#     unknown = test_client.post("/forgot-password", json={"email": "nobody@example.com"},
-#                           headers={"X-CSRF-Token": get_csrf(test_client)})
-#     assert known.status_code == unknown.status_code == 200
-#     assert known.json == unknown.json
+def reset(test_client, token, password="new-password-1"):
+    return test_client.post("/reset-password", json={"token": token, "password": password},
+                       headers={"X-CSRF-Token": get_csrf(test_client)})
 
 
-# def test_reset_token_is_stored_hashed(test_client, monkeypatch):
-#     start_reset(test_client, monkeypatch)
-#     user = db.session.scalars(db.select(User).filter_by(name="alice")).first()
-#     assert user.reset_token and user.reset_token != "fixed-token"
+def test_forgot_password_response_is_generic(test_client):
+    known = test_client.post("/forgot-password", json={"email": "test@test.com"},
+                        headers={"X-CSRF-Token": get_csrf(test_client)})
+    unknown = test_client.post("/forgot-password", json={"email": "nobody@example.com"},
+                          headers={"X-CSRF-Token": get_csrf(test_client)})
+    assert known.status_code == unknown.status_code == 200
+    assert known.json == unknown.json
 
 
-# def test_full_reset_flow(test_client, monkeypatch):
-#     start_reset(test_client, monkeypatch)
-#     assert reset(test_client, "wrong-token").status_code == 400
-#     assert reset(test_client, "fixed-token").status_code == 200
-#     assert reset(test_client, "fixed-token").status_code == 400          # single use
-#     assert login(test_client, password="fluffy-bunny").status_code == 401  # old pw dead
-#     assert login(test_client, password="new-password-1").status_code == 200
+def test_reset_token_is_stored_hashed(test_client, monkeypatch):
+    start_reset(test_client, monkeypatch)
+    user = db.session.scalars(db.select(User).filter_by(name="alice")).first()
+    assert user.reset_token and user.reset_token != "fixed-token"
 
 
-# def test_missing_token_is_rejected_cleanly(test_client):
-#     r = test_client.post("/reset-password", json={"password": "new-password-1"},
-#                     headers={"X-CSRF-Token": get_csrf(test_client)})
-#     assert r.status_code == 400            # not a 500, not a match on NULL
+def test_full_reset_flow(test_client, monkeypatch):
+    start_reset(test_client, monkeypatch)
+    assert reset(test_client, "wrong-token").status_code == 400
+    assert reset(test_client, "fixed-token").status_code == 200
+    assert reset(test_client, "fixed-token").status_code == 400          # single use
+    assert login(test_client, password="fluffy-bunny").status_code == 401  # old pw dead
+    assert login(test_client, password="new-password-1").status_code == 200
 
 
-# def test_expired_token_is_rejected(test_client, monkeypatch):
-#     start_reset(test_client, monkeypatch)
-#     user = db.session.scalars(db.select(User).filter_by(name="alice")).first()
-#     user.reset_token_expires = datetime.now(timezone.utc) - timedelta(minutes=1)
-#     db.session.commit()
-#     assert reset(test_client, "fixed-token").status_code == 400
+def test_missing_token_is_rejected_cleanly(test_client):
+    r = test_client.post("/reset-password", json={"password": "new-password-1"},
+                    headers={"X-CSRF-Token": get_csrf(test_client)})
+    assert r.status_code == 400            # not a 500, not a match on NULL
+
+
+def test_expired_token_is_rejected(test_client, monkeypatch):
+    start_reset(test_client, monkeypatch)
+    user = db.session.scalars(db.select(User).filter_by(name="alice")).first()
+    user.reset_token_expires = datetime.now(timezone.utc) - timedelta(minutes=1)
+    db.session.commit()
+    assert reset(test_client, "fixed-token").status_code == 400
     
 # def test_sign_up(test_test_client):
 #     """

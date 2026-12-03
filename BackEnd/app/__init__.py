@@ -50,13 +50,14 @@ def create_app(test_config=None):
         # Remember me cookies
         REMEMBER_COOKIE_SAMESITE="None",
         REMEMBER_COOKIE_SECURE=is_prod,
-        REMEMBER_COOKIE_HTTPONLY=samesite,
+        REMEMBER_COOKIE_HTTPONLY=True,
         REMEMBER_COOKIE_DURATION=timedelta(days=7),
 
         # CSRF: tokens come from /csrf route in login.py, they are sent in X-CSRF-Token
         WTF_CSRF_HEADERS=["X-CSRF-Token"],
         WTF_CSRF_TIME_LIMIT=None,
         WTF_CSRF_SSL_STRICT=is_prod,
+        WTF_CSRF_ENABLED=True,
     )
 
     # == = = = = = = = = = = = = = =
