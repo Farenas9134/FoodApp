@@ -6,7 +6,7 @@ from apify_client._models import Run
 import json
 from pathlib import Path
 
-from recipe_cleanup import *
+from ..utils.recipe_cleanup import *
 
 """
     FIX FOLDER STRUCTURE LATER BUT AS OF NOW RUN THIS FILE IN PARENT DIR w/:
@@ -16,7 +16,9 @@ from recipe_cleanup import *
 # Loads variables from .env into the system environment
 load_dotenv()
 API_KEY = os.getenv("APIFY_API_TOKEN")
-cache_path = Path('cache_list.json')
+# Points to the exact directory containing this extractor file
+BASE_DIR = Path(__file__).resolve().parent
+cache_path = BASE_DIR / "cache_list.json"
 client = ApifyClient(API_KEY)
 
 # Got from FrontEnd RecipeForm UI component

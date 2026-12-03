@@ -146,7 +146,7 @@ def login_post():
 
     # Checking password whether or not user actually exists as runtime difference can leak whether a user exists
     if user:
-        password_ok = check_password_hash(user.password)
+        password_ok = check_password_hash(user.password, password[:MAX_PASSWORD_LENGTH])
     else:
         password_ok = check_password_hash(DUMMY_HASH, password[:MAX_PASSWORD_LENGTH])
 
