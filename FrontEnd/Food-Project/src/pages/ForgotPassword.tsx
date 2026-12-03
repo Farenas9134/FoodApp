@@ -1,13 +1,12 @@
 // @ts-ignore
 import "../css/ForgotPassword.css";
 import { useState } from "react";
-import { api } from "../components/api"
+import { api, ApiError } from "../components/api"
 // @ts-ignore
 import sushi from "../assets/foodPics/sushi.jpg";
 
 function ForgotPassword() {
     const [email, setEmail] = useState("");
-    const [sent, setSent] = useState(false);
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
@@ -21,7 +20,7 @@ function ForgotPassword() {
 
         // Querying database to determine if user exists and then sending password reset link to user email from the backend
         try {
-            await api("/forgot-password", {
+            const data = await api<{ message:string }>("/forgot-password", {
                 method: "POST",
                 body: JSON.stringify({
                     email
@@ -29,16 +28,13 @@ function ForgotPassword() {
 
             });
 
-            setSent(true);
-
-            // if (!response.ok) {
-            //     setError(data.message || "Something went wrong.");
-            //     return;
-            // }
-
-            // setMessage(data.message);
-        } catch {
-            setError("Unable to connect. Please try again.")
+            setMessage(data.message);
+        } catch (error) {
+            if (error instanceof ApiError) {
+                setError(error.message);
+            } else {
+                setError("Something went wrong.");
+            }
         } finally {
             setLoading(false);
         }

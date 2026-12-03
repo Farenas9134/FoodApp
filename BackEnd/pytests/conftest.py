@@ -5,37 +5,61 @@
 # Use 'python -m pytest' to run all test_* files in BackEnd directory
 # Use 'python -m pytest --cov=app' to see the % of code actually ran when running tests
 
+# CHANGES TO HOW APP IS BUILT
+# Need to create an app that does not enforce CSRF to test routes that don't need tokens
+# as well as an app that does enforce CSRF to test routes/features that need protection given 
+# by CSRF
+
 import os
 import pytest
 
 from app import create_app
 from app.extensions import db
 from app.models import User
+from werkzeug.security import generate_password_hash
 
-@pytest.fixture(scope='function')
-def app():
+BASE_CONFIG = {
+    "TESTING": True,
+    "SECRET_KEY": "test-secret-key",
+    # Runs purely in RAM
+    "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
+}
+
+def build_app(**overrides):
     """Creates a fresh Flask app and isolated in-memory DB for each test"""
-    test_config = {
-        'TESTING':True,
-        # runs purely in RAM
-        'SQLALCHEMY_DATABASE_URI':'sqlite:///:memory:',
-        # disable CSRF tokens during route testing (Flask default authentication security, but not needed here for tests)
-        'WTF_CSRF_ENABLED': False
-    }
-    
-    flask_app = create_app(test_config)
+    flask_app = create_app({**BASE_CONFIG, **overrides})
 
-    # Create all database tables in RAM once for the entire test session
     with flask_app.app_context():
         db.create_all()
+        # Test user
+        db.session.add(User(
+            name="test", email="test@test.com",
+            password=generate_password_hash("fluffy-bunny")
+        ))
+        db.session.commit()
         yield flask_app
         db.session.remove()
         db.drop_all()
+
+@pytest.fixture(scope="function")
+def app():
+    """Creates an app with CSRF tokens off that are used for route testing"""
+    yield from build_app(WTF_CSRF_ENABLED=False)
+
+@pytest.fixture(scope="function")
+def csrf_app():
+    """Creates an app with CSRF tokens for testing features that need protection"""
+    yield from build_app(WTF_CSRF_ENABLED=True)
 
 @pytest.fixture
 def test_client(app):
     """Returns test_client bound to the shared testing app"""
     return app.test_client()
+
+@pytest.fixture
+def csrf_test_client(csrf_app):
+    """Returns test_client with CSRF token bound to the testing app"""
+    return csrf_app.test_client()
 
 @pytest.fixture()
 def make_user():

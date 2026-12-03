@@ -38,6 +38,10 @@ Navigate to BackEnd folder and then run the following command to run every test 
 
 python -m pytest 
 
+To run a specific file:
+
+python -m pytest "path_to_file"
+
 If you want to mess around with bash scripting, open a bash terminal and navigate to BackEnd\testing\tests.sh and run:
 
 bash tests.sh

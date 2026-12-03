@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { SubmitEvent } from "react";
 import { useAuth } from "./Auth";
 import { useNavigate } from "react-router-dom";
+import { api, ApiError } from "../components/api";
 // @ts-ignore
 import pasta from "../assets/foodPics/pasta.jpg";
 import { Eye } from 'lucide-react';
@@ -30,26 +31,21 @@ function LogIn() {
         
         // Making request to our backend where it will check if the user exists in our database
         try {
-            const response = await fetch("/api/login", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                credentials: "include",
-                body: JSON.stringify({ username, password}),
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                setError(data.message || "Invalid email or password");
-                return;
-            }
+            await login(username, password, remember);
+            // const data = await api< {message:string}>("/login", {
+            //     method: "POST",
+            //     credentials: "include",
+            //     body: JSON.stringify({ username, password}),
+            // });
             
             // Will change when we make a profile page or something similar
             navigate("/");
-        } catch {
-            setError("Login failed.");
+        } catch (error) {
+            if (error instanceof ApiError) {
+                setError(error.message);
+            } else {
+                setError("Login failed.");
+            }
         } finally {
             setLoading(false);
         }
