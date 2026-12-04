@@ -1,13 +1,23 @@
 #!/bin/bash
 
-# curl -X POST http://localhost:5000/api/signup \
-#   -H "Content-Type: application/json" \
-#   -d '{
-#     "name": "admin",
-#     "email":"admin@dev.com",
-#     "password": "admin"
-#   }'
+COOKIE_JAR=$(mktemp)
+trap 'rm -f "$COOKIE_JAR"' EXIT
 
+get_csrf() {
+  python3 -c "import sys, json; print(json.load(sys.stdin)['csrf_token'])"
+}
+
+# Grab cookieieie
+CSRF_TOKEN=$(curl -s -c "$COOKIE_JAR" http://localhost:5000/api/csrf | get_csrf)
+
+curl -b "$COOKIE_JAR" -c "$COOKIE_JAR" -X POST http://localhost:5000/api/signup \
+  -H "Content-Type: application/json" \
+  -H "X-CSRF-Token: $CSRF_TOKEN" \
+  -d '{
+    "name": "",
+    "email":"",
+    "password": ""
+  }'
 
 # curl -X POST http://localhost:5000/api/login \
 #   -H "Content-Type: application/json" \
@@ -29,34 +39,34 @@
 
 
 
-# Store cookies in /tmp and delete automatically when the script finishes no leakage
-COOKIE_JAR=$(mktemp)
-trap 'rm -f "$COOKIE_JAR"' EXIT
+# # Store cookies in /tmp and delete automatically when the script finishes no leakage
+# COOKIE_JAR=$(mktemp)
+# trap 'rm -f "$COOKIE_JAR"' EXIT
 
-get_csrf() {
-  python3 -c "import sys, json; print(json.load(sys.stdin)['csrf_token'])"
-}
+# get_csrf() {
+#   python3 -c "import sys, json; print(json.load(sys.stdin)['csrf_token'])"
+# }
 
-# Grab cookieieie
-CSRF_TOKEN=$(curl -s -c "$COOKIE_JAR" http://localhost:5000/api/csrf | get_csrf)
+# # Grab cookieieie
+# CSRF_TOKEN=$(curl -s -c "$COOKIE_JAR" http://localhost:5000/api/csrf | get_csrf)
 
-# Log in using cookie, then grab new cookie
-CSRF_TOKEN=$(curl -s -b "$COOKIE_JAR" -c "$COOKIE_JAR" -X POST http://localhost:5000/api/login \
-  -H "Content-Type: application/json" \
-  -H "X-CSRF-Token: $CSRF_TOKEN" \
-  -d '{
-    "username": "admin@dev.com",
-    "password": "admin"
-  }' | get_csrf)
+# # Log in using cookie, then grab new cookie
+# CSRF_TOKEN=$(curl -s -b "$COOKIE_JAR" -c "$COOKIE_JAR" -X POST http://localhost:5000/api/login \
+#   -H "Content-Type: application/json" \
+#   -H "X-CSRF-Token: $CSRF_TOKEN" \
+#   -d '{
+#     "username": "admin@dev.com",
+#     "password": "admin"
+#   }' | get_csrf)
 
-# Call route
-curl -X POST http://localhost:5000/api/recipes/extract \
-  -H "Content-Type: application/json" \
-  -H "X-CSRF-Token: $CSRF_TOKEN" \
-  -b "$COOKIE_JAR" \
-  -d '{
-    "url": "https://www.instagram.com/reel/DLuTjeMTX28/"
-  }'
+# # Call route
+# curl -X POST http://localhost:5000/api/recipes/extract \
+#   -H "Content-Type: application/json" \
+#   -H "X-CSRF-Token: $CSRF_TOKEN" \
+#   -b "$COOKIE_JAR" \
+#   -d '{
+#     "url": "https://www.instagram.com/reel/DLuTjeMTX28/"
+#   }'
 
 # curl -X POST http://localhost:5000/api/recipes \
 #   -H "Content-Type: application/json" \

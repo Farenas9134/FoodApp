@@ -12,8 +12,7 @@ from flask_cors import CORS
 
 # Explicitly load FoodApp/BackEnd/.env in any working directory
 backend_dir = Path(__file__).resolve().parent.parent
-load_dotenv(dotenv_path=backend_dir / ".env.local", override=True)
-load_dotenv(dotenv_path=backend_dir / ".env", override=False)
+load_dotenv(dotenv_path=backend_dir / ".env", override=True)
 
 def create_app(test_config=None):
     app = Flask(__name__)

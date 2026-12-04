@@ -15,6 +15,8 @@ import { Link } from 'react-router-dom';
 
 function LogIn() {
     const { login } = useAuth();
+    const navigate = useNavigate();
+
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
@@ -26,8 +28,6 @@ function LogIn() {
         e.preventDefault();
         setError("")
         setLoading(true)
-
-        const navigate = useNavigate();
         
         // Making request to our backend where it will check if the user exists in our database
         try {
