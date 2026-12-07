@@ -136,6 +136,18 @@ def test_expired_token_is_rejected(client, monkeypatch):
     user.reset_token_expires = datetime.now(timezone.utc) - timedelta(minutes=1)
     db.session.commit()
     assert reset(client, "fixed-token").status_code == 400
+
+def test_signup_with_csrf_token(client):
+    body = {
+        "name": USER,
+        "email": EMAIL,
+        "password": PASSWORD
+    }
+    assert client.post(f"{PREFIX}/signup", json=body).status_code == 400
+
+    token = client.get(f"{PREFIX}/csrf").json["csrf_token"]
+    req = client.post(f"{PREFIX}/signup", json=body, headers={"X-CSRF-Token": token})
+    assert req.status_code == 201
     
 def test_sign_up(test_client):
     """
