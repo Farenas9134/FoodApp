@@ -17,6 +17,7 @@ from app import create_app
 from app.extensions import db
 from app.models import User
 from werkzeug.security import generate_password_hash
+from flask import g
 
 BASE_CONFIG = {
     "TESTING": True,
@@ -25,10 +26,16 @@ BASE_CONFIG = {
     "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
 }
 
-def build_app(**overrides):
+def _build_app(**overrides):
     """Creates a fresh Flask app and isolated in-memory DB for each test"""
     flask_app = create_app({**BASE_CONFIG, **overrides})
 
+    # Tests share one app context, so we need to remove stale cached CSRF token
+    if overrides.get("WTF_CSRF_ENABLED"):
+        @flask_app.before_request
+        def _clear_cached_csrf():
+            g.pop("csrf_token", None)
+    
     with flask_app.app_context():
         db.create_all()
         # Test user
@@ -44,12 +51,12 @@ def build_app(**overrides):
 @pytest.fixture(scope="function")
 def app():
     """Creates an app with CSRF tokens off that are used for route testing"""
-    yield from build_app(WTF_CSRF_ENABLED=False)
+    yield from _build_app(WTF_CSRF_ENABLED=False)
 
 @pytest.fixture(scope="function")
 def csrf_app():
     """Creates an app with CSRF tokens for testing features that need protection"""
-    yield from build_app(WTF_CSRF_ENABLED=True)
+    yield from _build_app(WTF_CSRF_ENABLED=True)
 
 @pytest.fixture
 def test_client(app):

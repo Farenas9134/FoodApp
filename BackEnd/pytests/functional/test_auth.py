@@ -44,12 +44,17 @@ def test_login_sets_httponly_session_cookie(client):
 def test_remember_cookies_when_requested(client):
     # When client does not select "Remember Me"
     req = login(client, remember=False)
+    print("STATUS:", req.status_code)
+    print("SET-COOKIE:", req.headers.getlist("Set-Cookie"))   
     assert not any(c.startswith("remember_token=") for c in set_cookies(req))
 
     # When client selects "Remember Me"
     client2 = client.application.test_client()
-    req = login(client2, remember=True)
-    assert any(c.startswith("remember_token=") for c in set_cookies(req))
+    req2 = login(client2, remember=True)
+    print("BODY:", req2.get_json())
+    print("STATUS 2:", req2.status_code)
+    print("SET-COOKIE 2:", req2.headers.getlist("Set-Cookie")) 
+    assert any(c.startswith("remember_token=") for c in set_cookies(req2))
 
 def test_me_requires_login(client):
     assert client.get(f"{PREFIX}/me").status_code == 401
@@ -60,157 +65,143 @@ def test_me_requires_login(client):
     assert r.json["user"]["email"] == "test@test.com"
 
 
-# def test_bad_credentials_look_identical(client):
-#     wrong_password = login(client, password="nope")
-#     no_user = login(client, username="ghost")
-#     assert wrong_password.status_code == no_user.status_code == 401
-#     assert wrong_password.json == no_user.json
+def test_bad_credentials_look_identical(client):
+    wrong_password = login(client, password="nope")
+    no_user = login(client, username="ghost")
+    assert wrong_password.status_code == no_user.status_code == 401
+    assert wrong_password.json == no_user.json
 
 
-# def test_login_rejects_non_string_input(client):
-#     r = client.post("/login", json={"username": 123, "password": ["x"]},
-#                     headers={"X-CSRF-Token": get_csrf(client)})
-#     assert r.status_code == 400
+def test_login_rejects_non_string_input(client):
+    r = client.post(f"{PREFIX}/login", json={"username": 123, "password": ["x"]},
+                    headers={"X-CSRF-Token": get_csrf(client)})
+    assert r.status_code == 400
 
 
-# # ---------- LOGOUT TESTS ----------
-# def test_logout_requires_post_and_ends_session(client):
-#     login_resp = login(client)
-#     assert client.get("/logout").status_code == 405
+# ---------- LOGOUT TESTS ----------
+def test_logout_requires_post_and_ends_session(client):
+    login_resp = login(client)
+    assert client.get(f"{PREFIX}/logout").status_code == 405
 
-#     r = client.post("/logout", headers={"X-CSRF-Token": login_resp.json["csrf_token"]})
-#     assert r.status_code == 200
-#     assert client.get("/me").status_code == 401
-
-
-# # ---------- PASSWORD RESET TESTS ----------
-# def start_reset(client, monkeypatch, token="fixed-token"):
-#     monkeypatch.setattr("secrets.token_urlsafe", lambda n: token)
-#     return client.post("/forgot-password", json={"email": "test@test.com"},
-#                        headers={"X-CSRF-Token": get_csrf(client)})
+    r = client.post(f"{PREFIX}/logout", headers={"X-CSRF-Token": login_resp.json["csrf_token"]})
+    assert r.status_code == 200
+    assert client.get(f"{PREFIX}/me").status_code == 401
 
 
-# def reset(client, token, password="new-password-1"):
-#     return client.post("/reset-password", json={"token": token, "password": password},
-#                        headers={"X-CSRF-Token": get_csrf(client)})
+# ---------- PASSWORD RESET TESTS ----------
+def start_reset(client, monkeypatch, token="fixed-token"):
+    monkeypatch.setattr("secrets.token_urlsafe", lambda n: token)
+    return client.post(f"{PREFIX}/forgot-password", json={"email": "test@test.com"},
+                       headers={"X-CSRF-Token": get_csrf(client)})
 
 
-# def test_forgot_password_response_is_generic(client):
-#     known = client.post("/forgot-password", json={"email": "test@test.com"},
-#                         headers={"X-CSRF-Token": get_csrf(client)})
-#     unknown = client.post("/forgot-password", json={"email": "nobody@example.com"},
-#                           headers={"X-CSRF-Token": get_csrf(client)})
-#     assert known.status_code == unknown.status_code == 200
-#     assert known.json == unknown.json
+def reset(client, token, password="new-password-1"):
+    return client.post(f"{PREFIX}/reset-password", json={"token": token, "password": password},
+                       headers={"X-CSRF-Token": get_csrf(client)})
 
 
-# def test_reset_token_is_stored_hashed(client, monkeypatch):
-#     start_reset(client, monkeypatch)
-#     user = db.session.scalars(db.select(User).filter_by(name=USER)).first()
-#     assert user.reset_token and user.reset_token != "fixed-token"
+def test_forgot_password_response_is_generic(client):
+    known = client.post(f"{PREFIX}/forgot-password", json={"email": "test@test.com"},
+                        headers={"X-CSRF-Token": get_csrf(client)})
+    unknown = client.post(f"{PREFIX}/forgot-password", json={"email": "nobody@example.com"},
+                          headers={"X-CSRF-Token": get_csrf(client)})
+    assert known.status_code == unknown.status_code == 200
+    assert known.json == unknown.json
 
 
-# def test_full_reset_flow(client, monkeypatch):
-#     start_reset(client, monkeypatch)
-#     assert reset(client, "wrong-token").status_code == 400
-#     assert reset(client, "fixed-token").status_code == 200
-#     assert reset(client, "fixed-token").status_code == 400          # single use
-#     assert login(client, password="fluffy-bunny").status_code == 401  # old pw dead
-#     assert login(client, password="new-password-1").status_code == 200
+def test_reset_token_is_stored_hashed(client, monkeypatch):
+    start_reset(client, monkeypatch)
+    user = db.session.scalars(db.select(User).filter_by(name=USER)).first()
+    assert user.reset_token and user.reset_token != "fixed-token"
 
 
-# def test_missing_token_is_rejected_cleanly(client):
-#     r = client.post("/reset-password", json={"password": "new-password-1"},
-#                     headers={"X-CSRF-Token": get_csrf(client)})
-#     assert r.status_code == 400            # not a 500, not a match on NULL
+def test_full_reset_flow(client, monkeypatch):
+    start_reset(client, monkeypatch)
+    assert reset(client, "wrong-token").status_code == 400
+    assert reset(client, "fixed-token").status_code == 200
+    assert reset(client, "fixed-token").status_code == 400          # single use
+    assert login(client, password="fluffy-bunny").status_code == 401  # old pw dead
+    assert login(client, password="new-password-1").status_code == 200
 
 
-# def test_expired_token_is_rejected(client, monkeypatch):
-#     start_reset(client, monkeypatch)
-#     user = db.session.scalars(db.select(User).filter_by(name="alice")).first()
-#     user.reset_token_expires = datetime.now(timezone.utc) - timedelta(minutes=1)
-#     db.session.commit()
-#     assert reset(client, "fixed-token").status_code == 400
+def test_missing_token_is_rejected_cleanly(client):
+    r = client.post(f"{PREFIX}/reset-password", json={"password": "new-password-1"},
+                    headers={"X-CSRF-Token": get_csrf(client)})
+    assert r.status_code == 400            # not a 500, not a match on NULL
+
+
+def test_expired_token_is_rejected(client, monkeypatch):
+    start_reset(client, monkeypatch)
+    user = db.session.scalars(db.select(User).filter_by(name=USER)).first()
+    user.reset_token_expires = datetime.now(timezone.utc) - timedelta(minutes=1)
+    db.session.commit()
+    assert reset(client, "fixed-token").status_code == 400
     
-# def test_sign_up(test_client):
-#     """
-#     GIVEN data for a new User
-#     WHEN a user wants to sign up
-#     THEN a new User instance is created
-#     """
-#     data = {
-#         "name": "manualUser",
-#         "email": "testing@gmail.com",
-#         "password": "passwordsrule"
-#     }
+def test_sign_up(test_client):
+    """
+    GIVEN data for a new User
+    WHEN a user wants to sign up
+    THEN a new User instance is created
+    """
+    data = {
+        "name": "manualUser",
+        "email": "testing@gmail.com",
+        "password": "passwordsrule"
+    }
 
-#     response = test_client.post('/api/signup', json=data)
+    response = test_client.post(f'{PREFIX}/signup', json=data)
 
-#     assert response.status_code == 201
-#     assert "User created successfully" in response.json['message']
+    assert response.status_code == 201
+    assert "User created successfully" in response.json['message']
 
-# # Set of Parametrized tests for no repeated code to test each individually
-# @pytest.mark.parametrize("data, expected_status, expected_error", [
-#     # Case 1: Missing email
-#     ({"name":"test", "password":"pass"}, 400, "Missing required fields"),
-#     # Case 2: Missing name
-#     ({"email":"test@gmail.com", "password":"pass"}, 400, "Missing required fields"),
-#     # Case 3: Missing password
-#     ({"name":"test", "email":"pass@gmail.com"}, 400, "Missing required fields"),
-#     # Case 4: Empty string values
-#     ({"name":"", "password":"pass", "email":"email@gmail.com"}, 400, "Missing required fields"),
-#     # Case 5: No data
-#     ({}, 400, "Missing required fields"),
-#     # Case 6: Empty string data
-#     ("", 400, "Request body must be valid JSON"),
-#     # Case 7: Wrong data type input
-#     (67, 400, "Request body must be valid JSON")
-# ])
+# Set of Parametrized tests for no repeated code to test each individually
+@pytest.mark.parametrize("data, expected_status, expected_error", [
+    # Case 1: Missing email
+    ({"name":"test", "password":"pass"}, 400, "Missing required fields"),
+    # Case 2: Missing name
+    ({"email":"test@gmail.com", "password":"pass"}, 400, "Missing required fields"),
+    # Case 3: Missing password
+    ({"name":"test", "email":"pass@gmail.com"}, 400, "Missing required fields"),
+    # Case 4: Empty string values
+    ({"name":"", "password":"pass", "email":"email@gmail.com"}, 400, "Missing required fields"),
+    # Case 5: No data
+    ({}, 400, "Missing required fields"),
+    # Case 6: Empty string data
+    ("", 400, "Request body must be valid JSON"),
+    # Case 7: Wrong data type input
+    (67, 400, "Request body must be valid JSON")
+])
 
-# def test_sign_up_missing_fields_validation(test_client, data, expected_status, expected_error):
-#     """
-#     GIVEN missing user data fields
-#     WHEN signing up as a user 
-#     THEN throw an error for missing data
-#     """
-#     response = test_client.post('/api/signup', json=data)
+def test_sign_up_missing_fields_validation(test_client, data, expected_status, expected_error):
+    """
+    GIVEN missing user data fields
+    WHEN signing up as a user 
+    THEN throw an error for missing data
+    """
+    response = test_client.post('/api/signup', json=data)
     
-#     assert response.status_code == expected_status
-#     assert expected_error in response.json['error']
+    assert response.status_code == expected_status
+    assert expected_error in response.json['error']
 
-# def test_identical_email_on_signup(test_client):
-#     """
-#     GIVEN previously used email
-#     WHEN signing up as a new user
-#     THEN throw an error for email used
-#     """
-#     data = {
-#         "name":"myEmail",
-#         "email":"email@email.com",
-#         "password":"pass"
-#     }
-#     test_client.post('/api/signup', json=data)
-#     response = test_client.post('/api/signup', json=data)
+def test_identical_email_on_signup(test_client):
+    """
+    GIVEN previously used email
+    WHEN signing up as a new user
+    THEN throw an error for email used
+    """
+    data = {
+        "name":"myEmail",
+        "email":"email@email.com",
+        "password":"pass"
+    }
+    test_client.post('/api/signup', json=data)
+    response = test_client.post('/api/signup', json=data)
 
-#     assert response.status_code == 400
-#     assert "Email attached to existing user" in response.json['error']
+    assert response.status_code == 400
+    assert "Email attached to existing user" in response.json['error']
 
-# def test_sign_in(test_client, make_user):
-#     """
-#     GIVEN correct user login info
-#     WHEN signing in
-#     THEN successfully log user in
-#     """
-#     # Don't need the 'name=' stuff, but there for explicit showing
-#     make_user(name="LogMeIn", email="LogMe@In.com", password="LogMeIn")
-#     data = {"email":"LogMe@In.com", "password":"LogMeIn"}
 
-#     response = test_client.post('/api/login', json=data)
-
-#     assert response.status_code == 200
-#     assert "Successful login" in response.json['message']
-
-# # Set of Parametrized tests for no repeated code to test each individually
+# Set of Parametrized tests for no repeated code to test each individually
 # @pytest.mark.parametrize("data, expected_status, expected_error", [
 #     # Case 1: Missing email
 #     ({"password":"pass"}, 400, "Missing either email or password"),
@@ -278,7 +269,7 @@ def test_me_requires_login(client):
 #         "password":"easy"
 #     }
 
-#     login_response = test_client.post('/api/login', json=login_info)
+#     login_response = test_client.post(f'{PREFIX}/login', json=login_info)
 #     assert login_response.status_code == 200
 
 #     logout_response = test_client.get('/api/logout')

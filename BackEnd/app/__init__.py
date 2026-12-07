@@ -74,7 +74,7 @@ def create_app(test_config=None):
 
     CORS(
         app, 
-        origins=[os.environ.get("FRONTEND_ORIGIN")],
+        origins=[app.config["FRONTEND_ORIGIN"]],
         supports_credentials=True, 
         methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
         allow_headers=["Content-Type", "X-CSRF-Token"],
@@ -91,7 +91,7 @@ def create_app(test_config=None):
     from .models import User
     @login_manager.user_loader
     def load_user(user_id):
-        return User.query.get(user_id)
+        return db.session.get(User, int(user_id))
 
     # App-wide error handler to return json formatted errors instead of default html
     @app.errorhandler(404)

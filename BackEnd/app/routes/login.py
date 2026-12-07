@@ -121,7 +121,7 @@ def login_post():
     username = data.get("username")
     password = data.get("password")
     # Check whether or not user wants to be remembered and not have to login again when reopening page
-    remember = data.get("remember") 
+    remember = data.get("remember") is True
 
     # If email/username or password are missing
     if not isinstance(username,str) or not isinstance(password, str) or not username.strip() or not password:
@@ -160,9 +160,9 @@ def login_post():
     session.clear()
     
     # remember default true for testing
-    login_user(user, remember=True)
-    session["user_id"] = user.get_id()
-    session.permanent = remember
+    login_user(user, remember=remember)
+    # session["user_id"] = user.get_id()
+    # session.permanent = remember
     
     return jsonify({
         "message":"Successful login",
