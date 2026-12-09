@@ -4,8 +4,8 @@ import { api, ApiError } from "../components/api";
 type User = { id: string; name: string; email: string };
 
 type AuthContextType = {
-  user: User | null;
-  loading: boolean;
+  user: User | null; // currently authenticated user, null if nobody is logged in
+  loading: boolean; // whether app is checking user's authentication status
   login: (username: string, password: string, remember: boolean) => Promise<void>;
   logout: () => Promise<void>;
 };

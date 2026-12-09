@@ -25,7 +25,6 @@ function ForgotPassword() {
                 body: JSON.stringify({
                     email
                 }),
-
             });
 
             setMessage(data.message);

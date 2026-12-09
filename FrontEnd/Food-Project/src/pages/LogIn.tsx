@@ -32,11 +32,6 @@ function LogIn() {
         // Making request to our backend where it will check if the user exists in our database
         try {
             await login(username, password, remember);
-            // const data = await api< {message:string}>("/login", {
-            //     method: "POST",
-            //     credentials: "include",
-            //     body: JSON.stringify({ username, password}),
-            // });
             
             // Will change when we make a profile page or something similar
             navigate("/");
