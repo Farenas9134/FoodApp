@@ -70,7 +70,7 @@ const data = await api<{ message:string }>("/forgot-password", {
 
 Keeps track of who is logged in and provides authentication information like id, name, email.
 
-- When a user first logs in, `/me` is called to check whether the current user's cookie is still valid; the session cookie is HttpOnly so need to send a request to the backend to know its validity
+- When the app first loads, `/me` is called to check whether the current user's cookie is still valid; the session cookie is HttpOnly so need to send a request to the backend to know its validity
 
 - React Context allows components to access shared information and fixes the problem of prop drilling --> shared storage location for authentication information
 
@@ -93,5 +93,61 @@ function App() {
 }
 ```
 
-This means `Navbar` and `Routes` now access the authentication context
+This means `Navbar` and `Routes` now access the authentication context; `user`, `loading`, `login`, and `logout` are  available to all nested components
 
+- Upon a successful login, the authenticated user is stored using:
+
+```typescript
+setUser(d.user);
+```
+
+where `d` is the response after calling the `/login` route.
+
+- When a user is logged out, `setUser` is set to null like so:
+
+```typescript
+setUser(null);
+```
+
+Code for both features:
+
+```typescript
+async function login(username: string, password: string, remember: boolean) {
+    const d = await api<{ user: User }>("/login", {
+      method: "POST",
+      body: JSON.stringify({ username, password, remember }),
+    });
+    setUser(d.user);
+  }
+
+  async function logout() {
+    await api("/logout", { method: "POST" });
+    setUser(null);
+  }
+```
+
+FLOW:
+
+- `/me` is called and the browser sends the session cookie through the `api()` wrapper, Flask will identify the user and validate the session and send a response:
+    - 200:
+    Backend returns the user's information, sets `setUser(d.user)`
+    - 401:
+    Backend rejected the user, sets `setUser(null)` 
+    
+- Set `setLoading(false)`
+
+Error Handling:
+
+- Scenario A: User isn't logged in 
+    - Backend returns error 401
+    - Expected behavior if user doesn't have valid session
+    - Error is not logged to the console
+
+- Scenario B: Something unexpected happens
+    - For example:
+        - Backend is unavailable
+        - Network request fails
+        - 500 error is returned
+    - Errors are logged with `console.error(e)`
+
+- User is set to `setUser(null)` regardless
