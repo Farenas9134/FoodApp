@@ -1,33 +1,149 @@
 import { useState, useEffect } from "react"
+import { useNavigate } from "react-router-dom"
 import RecipeForm, {RecipeFormValues } from "../components/RecipeForm"
+import { api, ApiError } from "../components/api"
+
+interface ExtractResponse {
+    already_exists?: boolean;
+    recipe_id?: number;
+    recipe?: Partial<RecipeFormValues>;
+    message?: string;
+}
 
 function RecipesSubmit() {
+    const navigate = useNavigate();
+    const [url, setUrl] = useState<string>("");
     const [showRecipeForm, setShowRecipeForm] = useState<boolean>(false);
+    const [extractedData, setExtractedData] = useState<Partial<RecipeFormValues> | undefined>(undefined);
+    const [isExtracting, setIsExtracting] = useState<boolean>(false);
+    const [isSaving, setIsSaving] = useState<boolean>(false);
+    const [error, setError] = useState<string | null>(null);
 
-    const handleSubmit = (values: RecipeFormValues) => {
-        // Do fetch stuff here, need cookies
-        console.log('submitting', values);
+    // Extract Recipe template from pasted URL
+    const handleExtract = async (e: React.SubmitEvent) => {
+        e.preventDefault();
+        if (!url.trim()) return;
+
+        setError(null);
+        setIsExtracting(true);
+
+        try {
+            const data = await api<ExtractResponse>("/recipes/extract", {
+                method: "POST",
+                body: JSON.stringify({ url: url.trim() }),
+            });
+
+            // If URL already extracted, navigate to recipe page
+            if (data.already_exists && data.recipe_id) {
+                navigate(`/recipe/${data.recipe_id}`);
+                return;
+            }
+
+            if (data.recipe) {
+                setExtractedData({
+                    ...data.recipe,
+                    source_url: data.recipe.source_url || url.trim(),
+                });
+                setShowRecipeForm(true)
+            }
+        } catch (err) {
+            if (err instanceof ApiError) {
+                setError(err.message);
+            } else {
+                setError("Failed to extract recipe from that link. Sorry!");
+            }
+        } finally {
+            setIsExtracting(false);
+        }
     }
 
-    return (
+    // Submit reviewed/edited form to create the recipe in the DB
+    const handleSubmit = async (values: RecipeFormValues) => {
+        setError(null);
+        setIsSaving(true);
+
+        try {
+            const payload = {
+                ...values,
+                // convert totaltime field to an integer in minutes for now
+                total_time: parseInt(values.total_time, 10) || 0
+            };
+
+            const res = await api<{message: string; recipe_id: number}>("/recipes", {
+                method: "POST",
+                body: JSON.stringify(payload),
+            });
+
+            if (res.recipe_id) {
+                navigate(`/recipe/${res.recipe_id}`);
+            } else {
+                navigate("/recipes");
+            }
+        } catch (err) {
+            if (err instanceof ApiError) {
+                setError(err.message);
+            } else {
+                setError("Failed to save recipe.");
+            }
+        } finally {
+            setIsSaving(false);
+        }
+        
+    };
+
+return (
         <div className="font-display relative flex flex-col w-full min-h-screen box-border mx-auto p-[3%] gap-10">
-            <div className="flex flex-col items-center mx-auto gap-5 w-full">
-                <input
-                    type="text"
-                    placeholder="Insert Link"
-                    className="bg-white rounded-full px-3 text-lg w-1/2">
-                </input>
+            <form onSubmit={handleExtract} className="flex flex-col items-center mx-auto gap-4 w-full">
+                <div className="flex w-1/2 gap-2">
+                    <input
+                        type="url"
+                        value={url}
+                        onChange={(e) => setUrl(e.target.value)}
+                        placeholder="Insert Instagram, TikTok, or Recipe Link"
+                        className="bg-white rounded-full px-4 py-2 text-lg flex-1"
+                        disabled={isExtracting}
+                    />
+                    <button
+                        type="submit"
+                        disabled={isExtracting || !url.trim()}
+                        className="bg-[#183C04] text-white cursor-pointer rounded-full px-5 py-2 text-lg hover:bg-[#275e07] disabled:opacity-50"
+                    >
+                        {isExtracting ? "Extracting..." : "Extract"}
+                    </button>
+                </div>
+
+                {error && (
+                    <p className="text-red-700 bg-red-100 px-4 py-1.5 rounded-full text-sm">
+                        {error}
+                    </p>
+                )}
+
                 <button
-                    onClick={() => setShowRecipeForm(!showRecipeForm)}
-                    className="bg-white cursor-pointer rounded-full px-2 text-lg hover:bg-green-400">
-                    Manual Option
+                    type="button"
+                    onClick={() => {
+                        setExtractedData(undefined);
+                        setShowRecipeForm(!showRecipeForm);
+                    }}
+                    className="bg-white cursor-pointer rounded-full px-4 py-1 text-lg hover:bg-green-400"
+                >
+                    {showRecipeForm ? "Hide Form" : "Manual Option"}
                 </button>
-            </div>
-            {(showRecipeForm) ?  (
-                <RecipeForm onSubmit={handleSubmit}/>
-            ): <></>}
+            </form>
+
+            {showRecipeForm && (
+                <RecipeForm
+                    onSubmit={handleSubmit}
+                    initialValues={extractedData}
+                />
+            )}
+
+            {isSaving && (
+                <p className="text-center font-medium text-[#183C04]">
+                    Saving recipe...
+                </p>
+            )}
         </div>
-    )
+    );
 }
 
 export default RecipesSubmit

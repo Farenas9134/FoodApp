@@ -4,7 +4,7 @@ from sqlalchemy import select
 from datetime import datetime, timezone, timedelta
 
 from ..models import Recipe, Ingredient, RecipeIngredient
-from ..extensions import db
+from ..extensions import db, sa
 from ingredient_parser import parse_ingredient
 from ..utils.decorators import admin_required
 from ..utils.recipe_extractor import extract_recipe_from_url, ExtractionError, clean_url
@@ -33,23 +33,27 @@ def safe_parse_amounts(raw_quantity):
 
 def get_or_create_ingredient(name, user_id):
      """
-     Find a visible ingredient by name, or create an unverified one.
+     Find an existing ingredient by name, or create an unverified one.
 
-     Prefers a verified (staple) match over a user's custom one. A new
-     ingredient is flushed, not committed; the caller commits.
+     Checks the entire ingredient table (including unverified or soft-deleted
+     rows) to avoid unique constraint collisions on name. A new ingredient is
+     flushed, not committed; the caller commits.
 
-     Args: name (str): ingredient name; user_id (int): creator/vieweer
+     Args: name (str): ingredient name; user_id (int): creator/viewer
      Returns: Ingredient
      """
      name = name.strip().lower()
-     stmt = (Ingredient.get_visible_for_user(user_id)
-             .where(Ingredient.name == name)
-             .order_by(Ingredient.is_verified.desc()))
+     stmt = sa.select(Ingredient).where(sa.func.lower(Ingredient.name) == name)
      ing = db.session.scalars(stmt).first()
-     if not ing:
-          ing = Ingredient(name=name, created_by=user_id)
-          db.session.add(ing)
-          db.session.flush()
+
+     if ing:
+          if ing.is_deleted:
+               ing.is_deleted = False
+          return ing
+
+     ing = Ingredient(name=name, created_by=user_id)
+     db.session.add(ing)
+     db.session.flush()
      return ing
 
 @recipes_db.route('/recipes', methods=["POST"])
@@ -199,8 +203,9 @@ def extract_recipe():
 
           if existing_recipe:
                return jsonify({
-                    "message": "This recipe already exists!",
-                    "recipe": existing_recipe.to_dict()
+                    "already_exists": True,
+                    "recipe_id": existing_recipe.recipe_id,
+                    "message": "This recipe already exists!"
                }), 200
 
           # If not run Apify actor

@@ -47,12 +47,14 @@ const emptyFormText: FormText = {
   recipe_ingredients: '',
 };
 
+// Initial Recipe Form Values
 type RecipeFormProps = {
     onSubmit: (values: RecipeFormValues) => void;
+    initialValues?: Partial<RecipeFormValues>;
 }
 
-function RecipeForm({ onSubmit }: RecipeFormProps) {
-    const [form, setForm] = useState<RecipeFormValues>(emptyRecipe);
+function RecipeForm({ onSubmit, initialValues }: RecipeFormProps) {
+    const [form, setForm] = useState<RecipeFormValues>({...emptyRecipe, ...initialValues});
     const [formText, setFormText] = useState<FormText>(emptyFormText);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -98,9 +100,23 @@ function RecipeForm({ onSubmit }: RecipeFormProps) {
         onSubmit(form);
     }
 
+    // Repopulate form when new extracted recipe data arrives
     useEffect(() => {
-        console.log(form)
-    }, [form])
+        if (initialValues) {
+            setForm({
+                ...emptyRecipe,
+                ...initialValues,
+                // Ensure array/string fields stay safe even if backend returns invalid inputs
+                total_time: initialValues.total_time != null ? String(initialValues.total_time) : "",
+                tags: Array.isArray(initialValues.tags) ? initialValues.tags : [],
+                nutrients: Array.isArray(initialValues.nutrients) ? initialValues.nutrients : [],
+                instructions: Array.isArray(initialValues.instructions) ? initialValues.instructions : [],
+                recipe_ingredients: Array.isArray(initialValues.recipe_ingredients)
+                    ? initialValues.recipe_ingredients
+                    : [],
+            });
+        }
+    }, [initialValues])
 
     return (
         <form onSubmit={handleSubmit}>
