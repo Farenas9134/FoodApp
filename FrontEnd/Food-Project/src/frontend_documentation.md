@@ -128,7 +128,7 @@ async function login(username: string, password: string, remember: boolean) {
 
 FLOW:
 
-- `/me` is called and the browser sends the session cookie through the `api()` wrapper, Flask will identify the user and validate the session and send a response:
+- `/me` is called every time a page that requires authentication is refreshed (including first load), and the browser sends the session cookie through the `api()` wrapper, Flask will identify the user and validate the session and send a response:
     - 200:
     Backend returns the user's information, sets `setUser(d.user)`
     - 401:
@@ -167,3 +167,9 @@ const ctx = useContext(AuthContext);
 ```
 
 - Checks whether a component is wrapped in an `AuthProvider`, if a component; if a component tries to access the context without being wrapped in an `AuthProvider`, it will not have access to authentication functionality 
+
+### RequireAuth.tsx
+
+Route guard (components or functions that control access to routes based on conditions like authentication, roles, or permissions and redirects unauthorize users) that wraps protected pages. While `/me` is loading, nothing shows, if a user exists, the page is shown, if a user does not exist, they are redirected to `/login`. 
+
+NOT ENOUGH TO PROTECT, `@login_required` in the backend does the real authentication. 
