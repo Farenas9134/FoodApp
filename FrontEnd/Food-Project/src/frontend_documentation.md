@@ -151,3 +151,19 @@ Error Handling:
     - Errors are logged with `console.error(e)`
 
 - User is set to `setUser(null)` regardless
+
+useAuth Hook:
+
+- Makes it so you can write
+
+```typescript
+const { user, loading, login, logout } = useAuth();
+```
+
+rather than 
+
+```typescript
+const ctx = useContext(AuthContext);
+```
+
+- Checks whether a component is wrapped in an `AuthProvider`, if a component; if a component tries to access the context without being wrapped in an `AuthProvider`, it will not have access to authentication functionality 
