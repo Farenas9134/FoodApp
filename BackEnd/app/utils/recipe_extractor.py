@@ -130,7 +130,7 @@ def extract_caption_data(recipe_data: Run):
     title = extract_recipe_title(clean_caption)
 
     if not instructions or not ingredients:
-        raise RecipeParseError(f"Parsed: {ingredients!r}, {instructions!r}")
+        raise RecipeParseError(f"Parsed: Ingredients: {ingredients!r}, Instructions: {instructions!r}")
 
     return instructions, ingredients, title
 

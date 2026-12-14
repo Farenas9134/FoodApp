@@ -47,6 +47,13 @@ const emptyFormText: FormText = {
   recipe_ingredients: '',
 };
 
+// Shared styles so every field matches the recipe display page
+const fieldClass = "flex flex-col gap-1";
+const labelClass = "text-xs font-bold text-[#183C04]/60";
+const inputClass = "bg-white border border-[#EBE5D8] rounded-lg px-3 py-2";
+const listClass = "flex flex-col divide-y divide-[#EBE5D8] mb-2 text-sm";
+const clearClass = "self-end mt-1 text-sm font-semibold text-[#183C04]/60 hover:text-[#C1622D] cursor-pointer";
+
 // Initial Recipe Form Values
 type RecipeFormProps = {
     onSubmit: (values: RecipeFormValues) => void;
@@ -120,22 +127,22 @@ function RecipeForm({ onSubmit, initialValues }: RecipeFormProps) {
 
     return (
         <form onSubmit={handleSubmit}>
-        <fieldset className="relative grid grid-cols-1 md:grid-cols-2 font-display text-med gap-5 border w-[50%] mx-auto p-6">
-            <legend>Recipe Submission</legend>
-            <div className="flex flex-col">
-                <label>Recipe Title:</label>
+        <fieldset className="relative grid grid-cols-1 md:grid-cols-2 font-display text-[#183C04] gap-5 w-full max-w-3xl mx-auto p-6 bg-[#FFFDF7] border border-[#EBE5D8] rounded-2xl shadow-sm">
+            <legend className="px-3 text-xl font-bold">Recipe Submission</legend>
+            <div className={fieldClass}>
+                <label className={labelClass}>Recipe Title:</label>
                 <input type="text" name="title" onChange={handleChange} value={form.title} placeholder="Recipe Title" 
-                    className=" bg-white rounded-full px-2 py-1" required/>
+                    className={inputClass} required/>
             </div>
-            <div className="flex flex-col">
-                <label>Recipe URL:</label>
+            <div className={fieldClass}>
+                <label className={labelClass}>Recipe URL:</label>
                 <input type="text" name="source_url" onChange={handleChange} value={form.source_url} placeholder="Recipe URL" 
-                    className=" bg-white rounded-full px-2 py-1"/>
+                    className={inputClass}/>
             </div>
-            <div className="flex flex-col">
-                <label>Recipe Platform:</label>
+            <div className={fieldClass}>
+                <label className={labelClass}>Recipe Platform:</label>
                 <select name="source_platform" value={form.source_platform} onChange={handleChange} 
-                    className="bg-white rounded-full px-2 py-1 invalid:text-[#5b5b5b]" required>
+                    className={`${inputClass} invalid:text-[#5b5b5b]`} required>
                     <option value={''} disabled>Select recipe platform</option>
                     <option value={"Instagram"}>Instagram</option>
                     <option value={"TikTok"}>TikTok</option>
@@ -143,15 +150,15 @@ function RecipeForm({ onSubmit, initialValues }: RecipeFormProps) {
                     <option value={"Personal Recipe"}>Personal Recipe</option>
                 </select>
             </div>
-            <div className="flex flex-col">
-                <label>Recipe Author:</label>
+            <div className={fieldClass}>
+                <label className={labelClass}>Recipe Author:</label>
                 <input type="text" name="created_by" onChange={handleChange} value={form.created_by} placeholder="Recipe Author" 
-                    className=" bg-white rounded-full px-2 py-1"/>
+                    className={inputClass}/>
             </div>
-            <div className="flex flex-col">
-                <label>Category:</label>
+            <div className={fieldClass}>
+                <label className={labelClass}>Category:</label>
                 <select name="category" value={form.category} onChange={handleChange} 
-                    className="bg-white rounded-full px-2 py-1 invalid:text-[#5b5b5b]" required>
+                    className={`${inputClass} invalid:text-[#5b5b5b]`} required>
                     <option value={''} disabled>Select recipe category</option>
                     <option value={"Breakfast"}>Breakfast</option>
                     <option value={"Lunch"}>Lunch</option>
@@ -159,43 +166,44 @@ function RecipeForm({ onSubmit, initialValues }: RecipeFormProps) {
                     <option value={"Dessert"}>Dessert</option>
                 </select>
             </div>
-            <div className="flex flex-col">
-                <label>Servings:</label>
+            <div className={fieldClass}>
+                <label className={labelClass}>Servings:</label>
                 <input type="text" name="servings" onChange={handleChange} value={form.servings} placeholder="Servings" 
-                    className=" bg-white rounded-full px-2 py-1" required/>
+                    className={inputClass} required/>
             </div>
-            <div className="flex flex-col">
-                <label>Overall Time:</label>
+            <div className={fieldClass}>
+                <label className={labelClass}>Overall Time:</label>
                 <input type="text" name="total_time" onChange={handleChange} value={form.total_time} placeholder="Recipe overall time" 
-                    className=" bg-white rounded-full px-2 py-1" required/>
+                    className={inputClass} required/>
             </div>
-            <div className="flex flex-col">
-                <label>Recipe Image WIP (drop? upload?):</label>
+            <div className={fieldClass}>
+                <label className={labelClass}>Recipe Image WIP (drop? upload?):</label>
                 <input type="text" name="image_url" onChange={handleChange} value={form.image_url} placeholder="Recipe image" 
-                    className=" bg-white rounded-full px-2 py-1"/>
+                    className={inputClass}/>
             </div>
 
-            <div className="flex flex-col col-span-full">
-                <label>Recipe Tags</label>
+            <div className={`${fieldClass} col-span-full`}>
+                <label className={labelClass}>Recipe Tags</label>
                 <Select isMulti name="tags" options={recipeTags} value={recipeTags.filter(option => form.tags.includes(option.value))}
-                    onChange={handleTagsChanges} className="bg-white invalid:text-[#5b5b5b]">
+                    onChange={handleTagsChanges} className="invalid:text-[#5b5b5b]"
+                    styles={{ control: (base) => ({ ...base, borderColor: '#EBE5D8', borderRadius: 8 }) }}>
                 </Select>
             </div>
             
-            <div className="flex flex-col col-span-full">
-                <label>Recipe Description:</label>
+            <div className={`${fieldClass} col-span-full`}>
+                <label className={labelClass}>Recipe Description:</label>
                 <textarea name="description" onChange={handleChange} value={form.description} rows={3} 
-                    className=" bg-white resize-none p-2 rounded" placeholder="Recipe Description..."></textarea>
+                    className={`${inputClass} resize-none`} placeholder="Recipe Description..."></textarea>
             </div>
-            <div className="flex flex-col col-span-full">
-                <label>Recipe Steps:</label>
+            <div className={`${fieldClass} col-span-full`}>
+                <label className={labelClass}>Recipe Steps:</label>
                 {
                     form.instructions.length > 0 ? (
-                        <ul className="flex flex-col bg-white/90 p-4 mb-3 rounded-2xl text-sm gap-1.5">
+                        <ul className={listClass}>
                         {
                         form.instructions.map((step, id) => 
-                            <li key={id} className="flex gap-3">
-                                <p>{id + 1}:</p>
+                            <li key={id} className="flex gap-3 items-start py-2">
+                                <p className="flex items-center justify-center shrink-0 w-6 h-6 rounded-full bg-[#183C04] text-white font-bold text-xs">{id + 1}</p>
                                 <p>{step}</p>
                             </li>
                         )}
@@ -206,24 +214,23 @@ function RecipeForm({ onSubmit, initialValues }: RecipeFormProps) {
                 <textarea 
                     name="instructions" 
                     rows={3} 
-                    className=" bg-white resize-none p-2 rounded" 
+                    className={`${inputClass} resize-none`} 
                     placeholder="Add an instruction and press Enter..." 
                     onKeyDown={(e) => handleAddItem(e, 'instructions')}
                     value={formText.instructions} 
                     onChange={handleChange}
                     onPaste={(e) => handlePaste(e, 'instructions')}/>
-                <input type="button" value="Clear" onClick={() => setForm(prev => ({ ...prev, instructions: [] }))}/>
+                <input type="button" value="Clear" className={clearClass} onClick={() => setForm(prev => ({ ...prev, instructions: [] }))}/>
             </div>
 
-            <div className="flex flex-col col-span-full">
-                <label>Recipe Ingredients:</label>
+            <div className={`${fieldClass} col-span-full`}>
+                <label className={labelClass}>Recipe Ingredients:</label>
                 {
                     form.recipe_ingredients.length > 0 ? (
-                        <ul className="flex flex-col bg-white/90 p-4 mb-3 rounded-2xl text-sm gap-1.5">
+                        <ul className={listClass}>
                         {
                         form.recipe_ingredients.map((ing, id) => 
-                            <li key={id} className="flex gap-3">
-                                <p>{id + 1}:</p>
+                            <li key={id} className="py-2 font-semibold">
                                 <p>{ing}</p>
                             </li>
                         )}
@@ -234,20 +241,20 @@ function RecipeForm({ onSubmit, initialValues }: RecipeFormProps) {
                 <textarea 
                     name="recipe_ingredients" 
                     rows={3} 
-                    className=" bg-white resize-none p-2 rounded" 
+                    className={`${inputClass} resize-none`} 
                     placeholder="Add an ingredient and press Enter..." 
                     onKeyDown={(e) => handleAddItem(e, 'recipe_ingredients')}
                     value={formText.recipe_ingredients}
                     onChange={handleChange}
                     onPaste={(e) => handlePaste(e, 'recipe_ingredients')}/>
-                <input type="button" value="Clear" onClick={() => setForm(prev => ({ ...prev, recipe_ingredients:[] })) }/>
+                <input type="button" value="Clear" className={clearClass} onClick={() => setForm(prev => ({ ...prev, recipe_ingredients:[] })) }/>
             </div>
             {/* submit button */}
             <input 
                 type='submit' 
                 name="submit" 
                 value="Submit" 
-                className="col-span-full flex mx-auto bg-white w-fit rounded-full px-2 py-0.5 text-med shadow hover:bg-green-500 cursor-pointer"/>
+                className="col-span-full justify-self-center bg-[#183C04] hover:bg-[#122e03] text-white font-medium text-sm rounded-full px-10 py-3 shadow-sm cursor-pointer"/>
         </fieldset>
         </form>
     )

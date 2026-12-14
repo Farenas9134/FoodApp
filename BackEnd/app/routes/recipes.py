@@ -170,7 +170,7 @@ def submit_recipe():
           "recipe": new_recipe.to_dict()
      }), 201
 
-@recipes_db.route('recipes/extract', methods=['POST'])
+@recipes_db.route('/recipes/extract', methods=['POST'])
 @login_required
 def extract_recipe():
      """
@@ -259,7 +259,7 @@ def get_recipes():
          'has_prev': pagination.has_prev
     }), 200
 
-@recipes_db.route('/recipes/<recipe_id>', methods=["GET"])
+@recipes_db.route('/recipes/<int:recipe_id>', methods=["GET"])
 def get_recipe_by_id(recipe_id):
      """
      Get specific recipe by id.

@@ -44,15 +44,15 @@ function displaySuggestedRecipes(recipes: SuggestedRecipes[], navigate:NavigateF
     };
 
     const suggestedRecipeResults = 
-    <ul className="absolute flex flex-col bg-[#FFFFFF] font-display gap-1 w-full mx-auto rounded-4xl p-4 pt-13 text-gray-600 -mt-[44px] z-1">
+    <ul className="absolute flex flex-col bg-[#FFFDF7] border border-[#EBE5D8] shadow-sm font-display gap-1 w-full mx-auto rounded-4xl p-4 pt-13 text-[#183C04] -mt-[44px] z-1">
         {
             recipes.map(
                 recipe => 
                     <li key={recipe.recipe_id}>
                         <button 
-                            className="flex gap-3 items-center ease-in-out hover:bg-gray-200 rounded-2xl p-1 hover:scale-105 hover:cursor-pointer w-full"
+                            className="flex gap-3 items-center ease-in-out hover:bg-[#F1F2E9] rounded-2xl p-1 hover:cursor-pointer w-full"
                             onClick={() => handleViewRecipe(recipe.recipe_id)}>
-                            <FaSearch/>
+                            <FaSearch className="text-[#C1622D]"/>
                             <p>
                                 {recipe.title}
                             </p>
@@ -206,21 +206,21 @@ function Recipes() {
     }
 
     return (
-        <div className="relative flex flex-col w-full min-h-screen box-border mx-auto pl-[3%] pr-[3%] pt-[3%] gap-10">
+        <div className="relative flex flex-col w-[80%] min-h-screen box-border mx-auto pt-[3%] gap-10 pb-[3%]">
             
             {/* Link to submit a recipe */}
-            <div className="flex flex-col w-fit mx-auto items-center gap-1.5">
-                <p className="flex justify-center font-display text-[#183C04] font-medium text-2xl">Browse over 100+ community submitted recipes!</p>
-                <Link to={'/recipes-submit'} className="flex gap-1 items-center hover:scale-105 hover:cursor-pointer" >
-                    <BiFoodMenu className="h-4.5 w-4.5 text-[#C1622D]"/>
-                    <p className="font-display text-[#C1622D]/80 cursor-pointer font-semibold">
+            <div className="flex flex-col w-fit mx-auto items-center gap-3">
+                <p className="text-center font-display text-[#183C04] font-bold text-3xl">Browse over 100+ community submitted recipes!</p>
+                <Link to={'/recipes-submit'} className="flex gap-2 items-center px-5 py-2 bg-[#183C04] hover:bg-[#122e03] text-white font-display font-medium text-sm rounded-full shadow-sm" >
+                    <BiFoodMenu className="h-4.5 w-4.5"/>
+                    <p>
                     Or, click here to submit a recipe!
                     </p>
                 </Link>
             </div>
 
             {/* SEARCHBAR NAV */}
-            <div ref={searchContainerRef} className="relative w-[35%] mx-auto">
+            <div ref={searchContainerRef} className="relative w-full max-w-xl mx-auto">
                 <div className="relative z-10">
                     <SearchBar value={searchTerm} onChange={setSearchTerm} onSearch={loadRecipes} onFocus={() => setSuggestedDisplayOpen(true)}/>
                 </div>
