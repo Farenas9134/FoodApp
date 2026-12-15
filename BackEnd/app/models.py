@@ -106,6 +106,21 @@ class User(UserMixin, db.Model):
         """Return True if `password` matches the stored hash."""
         return check_password_hash(self.password, password)
 
+class FoodCategory(db.Model):
+    """
+    A food category (dairy, vegetable, fruit, protein, fat & oil, spice & seasoning, etc.) with a respective numerical id. Ids
+    are used as foreign keys in the Ingredient table
+    """
+    __tablename__ = 'FoodCategory'
+
+    id = db.Column(db.Integer, primary_key=True)
+    food_category = db.Column(db.String(100), unique=True, nullable=False)
+
+    ingredients = db.relationship(
+        "ingredient",
+        back_populates="category"
+    )
+
 
 class Ingredient(db.Model):
     """
@@ -123,6 +138,7 @@ class Ingredient(db.Model):
     protein_g = db.Column(db.Float, default=0.0)
     carbs_g = db.Column(db.Float, default=0.0)
     fat_g = db.Column(db.Float, default=0.0)
+    food_category = db.Column(db.Integer, db.ForeignKey('FoodCategory.id') ,nullable=False)
 
     # Permission & Data Integrity Control
     is_verified = db.Column(db.Boolean, default=False, nullable = False)
@@ -138,6 +154,11 @@ class Ingredient(db.Model):
         # Prevents one user from having two live 'chicken' rows
         sa.Index('unique_ingredient_creator_name', 'name', 'created_by', unique=True,
                  sqlite_where=sa.text('is_deleted = 0')),
+    )
+
+    category = db.relationship(
+        "FoodCategory",
+        back_populates="ingredients"
     )
 
     def to_dict(self):
