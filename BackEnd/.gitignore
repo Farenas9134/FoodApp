@@ -8,3 +8,7 @@ node_modules/
 *.sqlite
 *.sqlite3
 instance/
+
+# Food Category stuff for pantry
+food_category.csv
+food_category.py
