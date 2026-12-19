@@ -138,7 +138,7 @@ class Ingredient(db.Model):
     protein_g = db.Column(db.Float, default=0.0)
     carbs_g = db.Column(db.Float, default=0.0)
     fat_g = db.Column(db.Float, default=0.0)
-    category_id = db.Column(db.Integer, db.ForeignKey('FoodCategory.id'), nullable=False)
+    category_id = db.Column(db.Integer, db.ForeignKey('FoodCategory.id'), nullable=True)
 
     # Permission & Data Integrity Control
     is_verified = db.Column(db.Boolean, default=False, nullable = False)

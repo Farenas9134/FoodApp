@@ -12,3 +12,4 @@ instance/
 # Food Category stuff for pantry
 food_category.csv
 food_category.py
+update_ingredient.py
