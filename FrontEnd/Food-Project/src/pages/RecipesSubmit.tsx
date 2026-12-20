@@ -92,58 +92,64 @@ function RecipesSubmit() {
     };
 
 return (
-        <div className="font-display text-[#183C04] relative flex flex-col w-[80%] min-h-screen mx-auto mt-2 py-6 gap-8">
-            <form onSubmit={handleExtract} className="flex flex-col items-center gap-3 w-full max-w-2xl mx-auto">
-                <div className="flex w-full gap-2">
-                    <input
-                        type="url"
-                        value={url}
-                        onChange={(e) => setUrl(e.target.value)}
-                        placeholder="Insert Instagram, TikTok, or Recipe Link"
-                        className="bg-white border border-[#EBE5D8] rounded-full px-4 py-2 text-lg flex-1 min-w-0"
-                        disabled={isExtracting}
-                    />
-                    <button
-                        type="submit"
-                        disabled={isExtracting || !url.trim()}
-                        className="bg-[#183C04] text-white font-medium cursor-pointer rounded-full shadow-sm px-6 py-2 hover:bg-[#122e03] disabled:opacity-50"
-                    >
-                        {isExtracting ? "Extracting..." : "Extract"}
-                    </button>
-                </div>
+    <div className="font-display text-[#183C04] relative flex flex-col w-[80%] min-h-screen mx-auto mt-2 py-6 gap-8">
+        <header className="text-center max-w-2xl mx-auto">
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
+                Add a Recipe
+            </h1>
+            <p className="text-[#183C04]/70 mt-2 text-base">
+                Paste a link from Instagram, TikTok, or any recipe site to auto-fill, or enter it manually.
+            </p>
+        </header>
 
-                {error && (
-                    <p className="text-red-700 bg-red-100 px-4 py-1.5 rounded-full text-sm">
-                        {error}
-                    </p>
-                )}
-
-                <button
-                    type="button"
-                    onClick={() => {
-                        setExtractedData(undefined);
-                        setShowRecipeForm(!showRecipeForm);
-                    }}
-                    className="bg-[#F1F2E9] border border-[#D3D3D3] cursor-pointer rounded-full px-4 py-1.5 text-sm font-medium hover:text-[#C1622D]"
-                >
-                    {showRecipeForm ? "Hide Form" : "Manual Option"}
-                </button>
-            </form>
-
-            {showRecipeForm && (
-                <RecipeForm
-                    onSubmit={handleSubmit}
-                    initialValues={extractedData}
+        <form onSubmit={handleExtract} className="flex flex-col items-center gap-3 w-full max-w-2xl mx-auto">
+            <div className="flex w-full gap-2">
+                <input
+                    type="url"
+                    value={url}
+                    onChange={(e) => setUrl(e.target.value)}
+                    placeholder="Insert Instagram, TikTok, or Recipe Link"
+                    className="bg-white border border-[#EBE5D8] rounded-full px-4 py-2 text-lg flex-1 min-w-0"
+                    disabled={isExtracting}
                 />
-            )}
+                <button
+                    type="submit"
+                    disabled={isExtracting || !url.trim()}
+                    className="bg-[#183C04] text-white font-medium cursor-pointer rounded-full shadow-sm px-6 py-2 hover:bg-[#122e03] disabled:opacity-50"
+                >
+                    {isExtracting ? "Extracting..." : "Extract"}
+                </button>
+            </div>
 
-            {isSaving && (
-                <p className="text-center font-medium text-[#183C04]">
-                    Saving recipe...
+            {error && (
+                <p className="text-red-700 bg-red-100 px-4 py-1.5 rounded-full text-sm">
+                    {error}
                 </p>
             )}
+
+            <button
+                type="button"
+                onClick={() => setShowRecipeForm(prev => !prev)}
+                className="bg-[#F1F2E9] border border-[#D3D3D3] cursor-pointer rounded-full px-4 py-1.5 text-sm font-medium hover:text-[#C1622D]"
+            >
+                {showRecipeForm ? "Hide Form" : "Manual Option"}
+            </button>
+        </form>
+
+        <div className={showRecipeForm ? "block" : "hidden"}>
+            <RecipeForm
+                onSubmit={handleSubmit}
+                initialValues={extractedData}
+            />
         </div>
-    );
+
+        {isSaving && (
+            <p className="text-center font-medium text-[#183C04]">
+                Saving recipe...
+            </p>
+        )}
+    </div>
+);
 }
 
 export default RecipesSubmit

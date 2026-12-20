@@ -1,16 +1,17 @@
 import { useState, useEffect } from "react";
 import { Recipe, RecipeIngredient } from "../types/recipe";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
+import { api, ApiError } from "../components/api";
+import { useAuth } from "../pages/Auth";
 import axios from "axios";
 
 //@ts-ignore
-import placeholderFood from "../assets/foodPics/placeholder-food.jpg"
+import placeholder from "../assets/icons/recipe_card_backup.png"
 
 import { BiArrowBack, BiDish, BiDetail, BiLinkExternal, BiTagAlt } from "react-icons/bi";
 import { FaStar, FaStarHalfAlt } from "react-icons/fa";
 import { CiClock2, CiViewList } from "react-icons/ci";
 import { PiChefHatThin } from "react-icons/pi";
-import { Link } from "react-router-dom";
 
 const recipKeepApi = axios.create({
     baseURL: "/api"
@@ -40,6 +41,8 @@ function RecipeRatingStars({ rating }: { rating: number}) {
 
 function RecipeDisplay() {
     const { id } = useParams<{ id: string}>();
+    const navigate = useNavigate();
+    const { user } = useAuth();
 
     // parse ID to check validity
     const recipe_id = id ? parseInt(id, 10) : NaN;
@@ -49,6 +52,37 @@ function RecipeDisplay() {
     const [ingredients, setIngredients] = useState<RecipeIngredient[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState<boolean>(true);
+    const [imgError, setImgError] = useState(false);
+    const [isDeleting, setIsDeleting] = useState<boolean>(false);
+
+    // Check is logged-in user matches recipe's submitter
+    const isOwner = Boolean(user && recipe && Number(user.id) == Number(recipe.submitted_by))
+
+    const handleDelete = async () => {
+        if (!recipe) return;
+        
+        const confirmed = window.confirm("Are you sure you want to delete this recipe? This cannot be undone.");
+
+        if (!confirmed) return;
+
+        setIsDeleting(true);
+        setError(null);
+
+        try {
+            await api<{ message: string }>(`/recipes/${recipe.recipe_id}`, {
+                method: "DELETE",
+            });
+
+            navigate("/recipes");
+        } catch (err) {
+            if (err instanceof ApiError) {
+                setError(err.message);
+            } else {
+                setError("Failed to delete recipe.");
+            }
+            setIsDeleting(false);
+        }
+    };
 
     useEffect( () => {
         async function loadRecipe(validId: number) {
@@ -107,7 +141,7 @@ function RecipeDisplay() {
 
 
     return (
-        <div className="flex flex-col w-[80%] mx-auto font-display text-[#183C04] mt-2">
+        <div className="flex flex-col w-[80%] mx-auto font-display text-[#183C04] mt-2 pb-3">
             {/* Go back to Recipes */}
             <div className="mb-3">
                 <Link 
@@ -122,14 +156,21 @@ function RecipeDisplay() {
             {/* grid: on defualt use 1 col. On medium screens or larger, use 2 cols */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start mb-10">
                 {/* Photo Frame */}
-                <div className="rounded-2xl overflow-hidden shadow-lg relative">
-                    <img src={recipe.image_url || placeholderFood}
-                        alt={recipe.title}
-                        className="w-full h-full"/>
+                <div className="rounded-2xl overflow-hidden shadow-lg relative w-full h-[350px] sm:h-[420px] bg-[#F1F2E9] flex items-center justify-center">
+                    <img
+                        src={!imgError && recipe.image_url ? recipe.image_url : placeholder}
+                        alt={recipe.title || "Recipe image"}
+                        className={
+                            !imgError && recipe.image_url
+                                ? "w-full h-full object-cover"
+                                : "w-48 h-48 sm:w-64 sm:h-64 object-contain"
+                        }
+                        onError={() => setImgError(true)}
+                    />
                     {recipe.category && (
-                    <div className="absolute top-4 left-4 bg-[#FFFDF7]/90 text-[#183C04]/80 text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full shadow-sm">
-                        {recipe.category}
-                    </div>
+                        <div className="absolute top-4 left-4 bg-[#FFFDF7]/90 text-[#183C04]/80 text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full shadow-sm">
+                            {recipe.category}
+                        </div>
                     )}
                 </div>
 
@@ -269,6 +310,20 @@ function RecipeDisplay() {
                     </ul>
                 </div>
             </div>
+
+{/* Owner Actions Footer */}
+{isOwner && (
+    <div className="flex items-center justify-center mt-6 pt-4 border-[#EBE5D8]">
+        <button
+            type="button"
+            onClick={handleDelete}
+            disabled={isDeleting}
+            className="px-8 py-3 bg-[#A3483A]/10 hover:bg-[#A3483A] border border-[#A3483A]/30 text-[#8B3A2E] hover:text-white font-medium text-base rounded-full transition-colors cursor-pointer disabled:opacity-50"
+        >
+            {isDeleting ? "Deleting..." : "Delete Recipe"}
+        </button>
+    </div>
+)}
         </div>
         );
     }

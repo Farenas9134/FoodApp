@@ -263,6 +263,94 @@ def extract_recipe_title(caption):
         if not line: continue
         return line
 
+
+"""
+    Extracts a recipe's servings amount if mentioned. Otherwise defaults to 1
+"""
+def extract_servings(caption):
+    if not caption:
+        return '1 serving'
+
+    patterns = [
+        # e.g., "Servings: 4", "Serves 4-6", "Yield: 12"
+        r"\b(?:servings?|serves|yields?)\s*[:=-]?\s*(\d+)",
+        # e.g., "makes 13 servings", "makes 6 tenders"
+        r"\bmakes?\s+(?:about\s+|approx\.?\s+)?(\d+)\s*(?:servings?|serves?|portions?|cookies?|tenders?|muffins?|pieces?|bars?)?\b",
+        # e.g., "4 servings", "6 portions"
+        r"\b(\d+)\s*(?:servings?|portions?)\b",
+    ]
+
+    for pattern in patterns:
+        match = re.search(pattern, caption, re.IGNORECASE)
+        if match:
+            return str(int(match.group(1))) + ' servings'
+
+    return '1 serving'
+
+def parse_time_to_minutes(time_str: str) -> int:
+    """Helper to convert strings like '1 hr 30 mins' into total minutes."""
+    hours = 0
+    minutes = 0
+
+    hr_match = re.search(r"(\d+)\s*(?:hours?|hrs?|h)\b", time_str, re.IGNORECASE)
+    min_match = re.search(r"(\d+)\s*(?:minutes?|mins?|m)\b", time_str, re.IGNORECASE)
+
+    if hr_match:
+        hours = int(hr_match.group(1))
+    if min_match:
+        minutes = int(min_match.group(1))
+
+    return (hours * 60) + minutes
+
+
+"""
+    Extracts a recipe's total time amount in minutes if mentioned. Otherwise defaults to 0
+"""
+def extract_total_time(caption):
+    if not caption:
+        return 0
+
+    # Look for an explicit "Total time:" label first
+    total_match = re.search(
+        r"\btotal\s*(?:time)?\s*[:=-]?\s*([^\n.;]+)",
+        caption,
+        re.IGNORECASE,
+    )
+    if total_match:
+        total_mins = parse_time_to_minutes(total_match.group(1))
+        if total_mins > 0:
+            return total_mins
+
+    # O/w, check for separate Prep + Cook / Bake times and add them
+    prep_match = re.search(
+        r"\bprep\s*(?:time)?\s*[:=-]?\s*([^\n.;]+)",
+        caption,
+        re.IGNORECASE,
+    )
+    cook_match = re.search(
+        r"\b(?:cook|bake)\s*(?:time)?\s*[:=-]?\s*([^\n.;]+)",
+        caption,
+        re.IGNORECASE,
+    )
+    if prep_match or cook_match:
+        prep_mins = parse_time_to_minutes(prep_match.group(1)) if prep_match else 0
+        cook_mins = parse_time_to_minutes(cook_match.group(1)) if cook_match else 0
+        if (prep_mins + cook_mins) > 0:
+            return prep_mins + cook_mins
+
+    # Fallback: look for a generic "ready in 25 mins" / "time: 1 hr" mention
+    generic_match = re.search(
+        r"\b(?:ready\s+in|takes?|time)\s*[:=-]?\s*([^\n.;]+)",
+        caption,
+        re.IGNORECASE,
+    )
+    if generic_match:
+        generic_mins = parse_time_to_minutes(generic_match.group(1))
+        if generic_mins > 0:
+            return generic_mins
+
+    return 0
+
 """
     Normalizes each recipe so they all use the same unit representation
 """

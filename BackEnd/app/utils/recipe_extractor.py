@@ -8,11 +8,6 @@ from pathlib import Path
 
 from ..utils.recipe_cleanup import *
 
-"""
-    FIX FOLDER STRUCTURE LATER BUT AS OF NOW RUN THIS FILE IN PARENT DIR w/:
-    python -m Apify.recipe_extractor
-"""
-
 # Loads variables from .env into the system environment
 load_dotenv()
 API_KEY = os.getenv("APIFY_API_TOKEN")
@@ -126,13 +121,16 @@ def extract_caption_data(recipe_data: Run):
     recipe_sections = find_sections(clean_caption)
     instructions = extract_instructions(recipe_sections.get('instructions_text'))
     ingredients = extract_ingredients(recipe_sections.get('ingredients_text'))
+    servings = extract_servings(clean_caption)
+    total_time = extract_total_time(clean_caption)
+
 
     title = extract_recipe_title(clean_caption)
 
     if not instructions or not ingredients:
         raise RecipeParseError(f"Parsed: Ingredients: {ingredients!r}, Instructions: {instructions!r}")
 
-    return instructions, ingredients, title
+    return instructions, ingredients, title, servings, total_time
 
 def get_valid_tags(hashtags: list[str]):
     """Matches valid recipe tag substring matches in hashtags"""
@@ -180,7 +178,7 @@ def extract_recipe_from_url(raw_url: str) -> dict:
             json.dump(cache_list, f, indent=4)
 
     # Extract necessary data from dict
-    recipe_instructions, recipe_ingredients, recipe_title = extract_caption_data(recipe_fetched_data)
+    recipe_instructions, recipe_ingredients, recipe_title, recipe_servings, recipe_total_time = extract_caption_data(recipe_fetched_data)
     recipe_author = recipe_fetched_data.get('ownerUsername')
     display_url = recipe_fetched_data.get('displayUrl')
     recipe_tags = get_valid_tags(recipe_fetched_data.get('hashtags'))
@@ -192,8 +190,8 @@ def extract_recipe_from_url(raw_url: str) -> dict:
         "created_by": recipe_author,
         "description": f"Imported {recipe_platform} recipe by @{recipe_author}!",
         "category": "", # WIP
-        "servings": "", #WIP
-        "total_time": 0, #WIP
+        "servings": recipe_servings,
+        "total_time": recipe_total_time,
         "rating": 0, #WIP
         "image_url": display_url,
         "instructions": recipe_instructions,
