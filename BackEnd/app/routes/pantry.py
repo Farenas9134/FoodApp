@@ -3,7 +3,7 @@ from flask_login import login_required, current_user
 from sqlalchemy.orm import joinedload
 from sqlalchemy import select, delete, func
 
-from ..models import Ingredient, Recipe, UserPantry, RecipeIngredient
+from ..models import Ingredient, Recipe, UserPantry, RecipeIngredient, FoodCategory
 from ..extensions import db
 
 user_pantry_bp = Blueprint('user-pantry', __name__)
@@ -292,4 +292,30 @@ def get_pantry_matched_recipes():
 
     return jsonify({
         'recipes_matched': formatted_results
+    }), 200
+
+@user_pantry_bp.route('/categories', methods=['GET'])
+# @login_required
+def get_food_categories():
+    categories = FoodCategory.query.order_by(FoodCategory.food_category).all()
+
+    result = []
+
+    for category in categories:
+        category_data = {
+            "id": category.id,
+            "category": category.food_category.title(),
+            "ingredients": []
+        }
+
+        for ingredient in category.ingredients:
+            category_data["ingredients"].append({
+                "id": ingredient.id,
+                "name": ingredient.name
+            })
+
+        result.append(category_data)
+
+    return jsonify({
+        "categories": result
     }), 200
