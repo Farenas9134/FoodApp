@@ -1,11 +1,14 @@
 // @ts-ignore
 import "../../css/FoodCard.css"
 // @ts-ignore
-import cookies from "../../assets/foodPics/cookies.jpg"
+import cookies from "../../assets/foodPics/cookies.svg"
+// @ts-ignore
+import placeholder from "../../assets/icons/recipe_card_backup.png"
 import { FaStar, FaStarHalfAlt } from 'react-icons/fa';
 import { CiClock2 } from 'react-icons/ci'
 import { BiDish, BiSolidDoughnutChart } from 'react-icons/bi'
 import { useNavigate } from "react-router-dom";
+import { useState } from "react";
 
 interface FoodCardProps{
     title: string;
@@ -42,7 +45,8 @@ function RecipeRatingStars({ rating }: { rating: number}) {
 function FoodCard(
     { title, image_url, rating, total_time, servings, missing_ingredients, pantry_ratio, recipe_id}
     : FoodCardProps) {
-
+    
+    const [imgError, setImgError] = useState(false);
     const navigate = useNavigate();
 
     const handleViewRecipe = () => {
@@ -52,10 +56,13 @@ function FoodCard(
     return (
         <div className="FoodCard">
             <div className="image-frame">
-                <img 
-                    src={image_url || cookies} 
-                    alt="Placeholder recipe image"
-                    className="card-image"/>
+                <img
+                    src={!imgError && image_url ? image_url : placeholder}
+                    alt={title || "Recipe image"}
+                    className={!imgError && image_url ? "card-image object-cover" : "max-w-full max-h-full object-contain"}
+                    style={!imgError && image_url ? undefined : { padding: "12px", boxSizing: "border-box" }}
+                    onError={() => setImgError(true)}
+                />
             </div>
             <div className="recipe-info">
                 <div className="recipe-rating">

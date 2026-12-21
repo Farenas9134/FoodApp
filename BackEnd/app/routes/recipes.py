@@ -14,17 +14,9 @@ recipes_db = Blueprint('recipes', __name__)
 def safe_parse_amounts(raw_quantity):
     """
     Convert a parsed ingredient quantity to a float.
-
-    Args: raw_quantity (str | float | None): quantity from ingredient_parser
-
-    Returns: tuple[float, str]: (amount, extra_notes). 
-          Falls back to:
-               - (1.0, str(raw_quantity)) if non-numeric 
-                or 
-               - (1.0, '') if empty.
     """
-    if not raw_quantity:
-        return 1.0, ''
+    if raw_quantity is None or raw_quantity == "":
+        return 0.0, ""
     try:
         return float(raw_quantity), ""
     except (ValueError, TypeError):
@@ -127,13 +119,25 @@ def submit_recipe():
                # Ingredient parser did not assign a name
                if not ing.name: continue
                # Grab ing info based on parse_ingredient output format
-               ing_name = ing.name[0].text.lower()
-               ing_raw_qty = ing.amount[0].quantity if len(ing.amount) == 1 else 0
+               if ing.amount:
+                    primary_amount = ing.amount[0]
+                    ing_raw_qty = primary_amount.quantity
+                    ing_unit = str(primary_amount.unit)
+                    # Save any secondary measurement (e.g., "250 grams") as a note
+                    extra_amounts = ", ".join(a.text for a in ing.amount[1:])
+               else:
+                    ing_raw_qty = 0
+                    ing_unit = ""
+                    extra_amounts = ""
+
                ing_amount, ing_notes = safe_parse_amounts(ing_raw_qty)
-               ing_unit = str(ing.amount[0].unit) if len(ing.amount) == 1 else ''
-               ing_base_comment = ing.comment.text if ing.comment else ''
+               ing_base_comment = ing.comment.text if ing.comment else ""
+               ing_name = ing.name[0].text.lower()
+
                # Merge comments and any notes if any
-               ing_comment = f"{ing_notes} {ing_base_comment}".strip()
+               ing_comment = " ".join(
+                    part for part in [ing_notes, extra_amounts, ing_base_comment] if part
+               ).strip()
 
                # Check local cache first
                new_ing = local_ingredient_cache.get(ing_name)

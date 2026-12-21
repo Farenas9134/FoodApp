@@ -63,6 +63,9 @@ type RecipeFormProps = {
 function RecipeForm({ onSubmit, initialValues }: RecipeFormProps) {
     const [form, setForm] = useState<RecipeFormValues>({...emptyRecipe, ...initialValues});
     const [formText, setFormText] = useState<FormText>(emptyFormText);
+    const isUrlLocked = Boolean(initialValues?.source_url);
+    const [hours, setHours] = useState<string>("");
+    const [minutes, setMinutes] = useState<string>("");
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         const { name, value } = e.target;
@@ -87,6 +90,17 @@ function RecipeForm({ onSubmit, initialValues }: RecipeFormProps) {
         }
     }
 
+    const handleEditItem = (fieldname: 'instructions' | 'recipe_ingredients', index: number, newValue: string) => {
+        setForm(prev => ({...prev, [fieldname]: prev[fieldname].map((item, i) =>
+            i === index ? newValue : item)
+        }));
+    };
+
+    const handleDeleteItem = (fieldname: 'instructions' | 'recipe_ingredients', index: number) => {
+        setForm(prev => ({...prev, [fieldname]: prev[fieldname].filter((_, i) => i !== index)
+        }));
+    };
+
     const handleTagsChanges = (selectedOptions: MultiValue<TagOption>) => {
         const selectedValues = selectedOptions ? selectedOptions.map(option => option.value) : [];
         setForm(prev => ({...prev, tags: selectedValues}))
@@ -104,12 +118,20 @@ function RecipeForm({ onSubmit, initialValues }: RecipeFormProps) {
 
     const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
-        onSubmit(form);
+        const totalMinutes = (parseInt(hours, 10) || 0) * 60 + (parseInt(minutes, 10) || 0);
+        onSubmit({
+            ...form,
+            total_time: String(totalMinutes),
+        });
     }
 
     // Repopulate form when new extracted recipe data arrives
     useEffect(() => {
         if (initialValues) {
+            const rawMinutes = Number(initialValues.total_time) || 0;
+            setHours(rawMinutes >= 60 ? String(Math.floor(rawMinutes / 60)) : "");
+            setMinutes(rawMinutes > 0 ? String(rawMinutes % 60) : "");
+
             setForm({
                 ...emptyRecipe,
                 ...initialValues,
@@ -136,8 +158,17 @@ function RecipeForm({ onSubmit, initialValues }: RecipeFormProps) {
             </div>
             <div className={fieldClass}>
                 <label className={labelClass}>Recipe URL:</label>
-                <input type="text" name="source_url" onChange={handleChange} value={form.source_url} placeholder="Recipe URL" 
-                    className={inputClass}/>
+                <input
+                    type="text"
+                    name="source_url"
+                    onChange={handleChange}
+                    value={form.source_url}
+                    placeholder="Recipe URL"
+                    disabled={isUrlLocked}
+                    className={`${inputClass} ${
+                        isUrlLocked ? "bg-gray-100 text-[#183C04]/50 cursor-not-allowed" : ""
+                    }`}
+                />
             </div>
             <div className={fieldClass}>
                 <label className={labelClass}>Recipe Platform:</label>
@@ -164,6 +195,9 @@ function RecipeForm({ onSubmit, initialValues }: RecipeFormProps) {
                     <option value={"Lunch"}>Lunch</option>
                     <option value={"Dinner"}>Dinner</option>
                     <option value={"Dessert"}>Dessert</option>
+                    <option value={"Main Course"}>Main Course</option>
+                    <option value={"Snack"}>Snack</option>
+                    <option value={"Other"}>Other</option>
                 </select>
             </div>
             <div className={fieldClass}>
@@ -173,8 +207,35 @@ function RecipeForm({ onSubmit, initialValues }: RecipeFormProps) {
             </div>
             <div className={fieldClass}>
                 <label className={labelClass}>Overall Time:</label>
-                <input type="text" name="total_time" onChange={handleChange} value={form.total_time} placeholder="Recipe overall time" 
-                    className={inputClass} required/>
+                <div className="flex gap-2">
+                    <div className="relative flex items-center flex-1">
+                        <input
+                            type="number"
+                            min="0"
+                            value={hours}
+                            onChange={(e) => setHours(e.target.value)}
+                            placeholder="0"
+                            className={`${inputClass} w-full pr-10`}
+                        />
+                        <span className="absolute right-3 text-sm font-medium text-[#183C04]/60 pointer-events-none">
+                            hr
+                        </span>
+                    </div>
+                    <div className="relative flex items-center flex-1">
+                        <input
+                            type="number"
+                            min="0"
+                            max="59"
+                            value={minutes}
+                            onChange={(e) => setMinutes(e.target.value)}
+                            placeholder="0"
+                            className={`${inputClass} w-full pr-12`}
+                        />
+                        <span className="absolute right-3 text-sm font-medium text-[#183C04]/60 pointer-events-none">
+                            min
+                        </span>
+                    </div>
+                </div>
             </div>
             <div className={fieldClass}>
                 <label className={labelClass}>Recipe Image WIP (drop? upload?):</label>
@@ -197,20 +258,32 @@ function RecipeForm({ onSubmit, initialValues }: RecipeFormProps) {
             </div>
             <div className={`${fieldClass} col-span-full`}>
                 <label className={labelClass}>Recipe Steps:</label>
-                {
-                    form.instructions.length > 0 ? (
-                        <ul className={listClass}>
-                        {
-                        form.instructions.map((step, id) => 
+
+                {form.instructions.length > 0 && (
+                    <ul className={listClass}>
+                        {form.instructions.map((step, id) => (
                             <li key={id} className="flex gap-3 items-start py-2">
-                                <p className="flex items-center justify-center shrink-0 w-6 h-6 rounded-full bg-[#183C04] text-white font-bold text-xs">{id + 1}</p>
-                                <p>{step}</p>
+                                <p className="flex items-center justify-center shrink-0 w-6 h-6 mt-2 rounded-full bg-[#183C04] text-white font-bold text-xs">
+                                    {id + 1}
+                                </p>
+                                <textarea
+                                    rows={2}
+                                    value={step}
+                                    onChange={(e) => handleEditItem('instructions', id, e.target.value)}
+                                    className={`${inputClass} flex-1 resize-none`}
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => handleDeleteItem('instructions', id)}
+                                    className="mt-2 text-xs font-bold text-[#183C04]/50 hover:text-red-600 cursor-pointer px-2 py-1"
+                                    aria-label="Remove step"
+                                >
+                                    ✕
+                                </button>
                             </li>
-                        )}
-                        </ul>
-                    ):
-                    <></>
-                }
+                        ))}
+                    </ul>
+                )}
                 <textarea 
                     name="instructions" 
                     rows={3} 
@@ -225,19 +298,28 @@ function RecipeForm({ onSubmit, initialValues }: RecipeFormProps) {
 
             <div className={`${fieldClass} col-span-full`}>
                 <label className={labelClass}>Recipe Ingredients:</label>
-                {
-                    form.recipe_ingredients.length > 0 ? (
-                        <ul className={listClass}>
-                        {
-                        form.recipe_ingredients.map((ing, id) => 
-                            <li key={id} className="py-2 font-semibold">
-                                <p>{ing}</p>
+                {form.recipe_ingredients.length > 0 && (
+                    <ul className={listClass}>
+                        {form.recipe_ingredients.map((ing, id) => (
+                            <li key={id} className="flex gap-3 items-center py-2">
+                                <input
+                                    type="text"
+                                    value={ing}
+                                    onChange={(e) => handleEditItem('recipe_ingredients', id, e.target.value)}
+                                    className={`${inputClass} flex-1 font-semibold`}
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => handleDeleteItem('recipe_ingredients', id)}
+                                    className="text-xs font-bold text-[#183C04]/50 hover:text-red-600 cursor-pointer px-2 py-1"
+                                    aria-label="Remove ingredient"
+                                >
+                                    ✕
+                                </button>
                             </li>
-                        )}
-                        </ul>
-                    ):
-                    <></>
-                }
+                        ))}
+                    </ul>
+                )}
                 <textarea 
                     name="recipe_ingredients" 
                     rows={3} 

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Food app placeholder icon</title>
+  <desc id="desc">A sage green rounded square with a cream chef hat and terracotta crossed spoon and fork.</desc>
+
+  <rect x="18" y="18" width="476" height="476" rx="86" fill="#879779"/>
+  <rect x="42" y="42" width="428" height="428" rx="66" fill="#F7F0DF"/>
+
+  <!-- Small accent marks -->
+  <g fill="#879779">
+    <rect x="92" y="126" width="18" height="48" rx="9" transform="rotate(-42 101 150)"/>
+    <rect x="73" y="177" width="18" height="42" rx="9" transform="rotate(-76 82 198)"/>
+    <rect x="402" y="126" width="18" height="48" rx="9" transform="rotate(42 411 150)"/>
+    <rect x="421" y="177" width="18" height="42" rx="9" transform="rotate(76 430 198)"/>
+  </g>
+
+  <!-- Chef hat -->
+  <path d="M178 265
+           C151 256 137 232 143 205
+           C149 179 172 163 199 165
+           C207 128 236 105 270 109
+           C304 113 327 140 329 174
+           C356 165 384 181 392 207
+           C401 236 382 260 355 268
+           L355 294
+           Q267 273 178 294 Z"
+        fill="#F7F0DF" stroke="#879779" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M188 281 Q267 262 345 281" fill="none" stroke="#879779" stroke-width="11" stroke-linecap="round"/>
+
+  <!-- Crossed spoon -->
+  <g fill="#D96B45">
+    <path d="M102 279
+             C83 260 84 231 103 213
+             C122 195 151 197 169 215
+             C187 233 186 260 168 279
+             C157 291 141 296 126 293
+             L244 385 L220 410 L111 301
+             C106 295 103 287 102 279 Z"/>
+    <path d="M112 228 C101 244 107 264 124 275" fill="none" stroke="#F2B08E" stroke-width="7" stroke-linecap="round"/>
+  </g>
+
+  <!-- Crossed fork -->
+  <g fill="#D96B45" stroke="#D96B45" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M390 215
+             C406 231 406 256 391 273
+             C379 287 361 291 345 286
+             L275 355 L251 331 L321 261
+             C316 246 320 230 332 218
+             Z" stroke="none"/>
+    <path d="M335 218 L365 188 M355 232 L385 202 M375 246 L405 216"
+          fill="none" stroke-width="13"/>
+    <path d="M267 343 L292 368 L190 444 Q177 454 165 442 Q154 429 167 416 Z" stroke="none"/>
+  </g>
+</svg>
