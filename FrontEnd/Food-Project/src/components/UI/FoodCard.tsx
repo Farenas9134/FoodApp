@@ -10,6 +10,8 @@ import { BiDish, BiSolidDoughnutChart } from 'react-icons/bi'
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 
+import RecipeCookTimeFormat from "../../utils/RecipeCookTimeFormat"
+
 interface FoodCardProps{
     title: string;
     image_url: string;
@@ -75,7 +77,7 @@ function FoodCard(
                 < div className="recipe-stats">
                     <div className="recipe-stats-box">
                         <CiClock2/>
-                        {total_time || 'N/A'}
+                        {total_time ? RecipeCookTimeFormat(total_time) : 'N/A'}
                     </div>
                     <div className="recipe-stats-box">
                         <BiDish/>

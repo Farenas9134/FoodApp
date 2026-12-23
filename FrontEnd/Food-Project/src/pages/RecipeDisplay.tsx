@@ -4,6 +4,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { api, ApiError } from "../components/api";
 import { useAuth } from "../pages/Auth";
 import axios from "axios";
+import RecipeCookTimeFormat from "../utils/RecipeCookTimeFormat"
 
 //@ts-ignore
 import placeholder from "../assets/icons/recipe_card_backup.png"
@@ -227,7 +228,9 @@ function RecipeDisplay() {
                         <div className="flex flex-col items-center justify-center gap-1">
                             <CiClock2 className="w-6 h-6 text-[#C1622D] stroke-1" />
                             <div className="text-xs text-[#183C04]/60 uppercase font-bold">Time</div>
-                            <div className="text-sm font-bold text-[#183C04]">{recipe.total_time ? `${recipe.total_time} mins?` : "N/A"}</div>
+                            <div className="text-sm font-bold text-[#183C04]">
+                                {recipe.total_time ? RecipeCookTimeFormat(recipe.total_time, "display") : "N/A"}
+                            </div>
                         </div>
                         <div className="flex flex-col items-center justify-center gap-1 border-x border-[#EBE5D8]">
                             <BiDish className="w-6 h-6 text-[#C1622D]" />

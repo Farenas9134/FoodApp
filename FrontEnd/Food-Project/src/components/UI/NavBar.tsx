@@ -14,10 +14,10 @@ function NavBar(){
                 className="site-logo w-auto h-auto min-w-[150px] min-h-[40px] object-contain"/>
             </Link>
             <ul>
-                <li><Link to="/about">About Us</Link></li>
                 <li><Link to="/recipes">Recipes</Link></li>
-                <li><Link to="/community">Community</Link></li>
+                {/* <li><Link to="/community">Community</Link></li> */}
                 <li><Link to="/pantry">Pantry</Link></li>
+                <li><Link to="/about">About Us</Link></li>
                 <li><Link to="/contact">Contact</Link></li>
             </ul>
             <ul>

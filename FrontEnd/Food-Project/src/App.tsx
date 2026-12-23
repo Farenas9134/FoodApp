@@ -12,6 +12,7 @@ import ResetPassword from "./pages/ResetPassword";
 import RecipesSubmit from "./pages/RecipesSubmit";
 import RequireAuth from "./pages/RequireAuth";
 import Pantry from "./pages/Pantry";
+import Contact from "./pages/Contact";
 
 function App() {
   return (
@@ -33,6 +34,7 @@ function App() {
           <Route path="/reset-password" element={<ResetPassword/>} />
           <Route path="/recipes-submit" element={<RecipesSubmit/>}/>
           <Route path="/pantry" element={<Pantry/>}/>
+          <Route path="/contact" element={<Contact/>}/>
         </Routes>
       </BrowserRouter>
   );

@@ -34,11 +34,6 @@
     object-position: center;
 }
 
-.recipe-info {
-    width: 90%;
-    height: 4.375em;
-}
-
 .recipe-rating {
     display: flex;
     gap: 0.3125em;
@@ -47,6 +42,7 @@
 .recipe-name {
     font-size: 1.5625em;
     font-weight: 650;
+    flex-shrink: 0;
 
     /* Line Clamp for long recipe names */
     display: -webkit-box;
@@ -59,29 +55,42 @@
     line-height: 1.25;
 }
 
-.recipe-stats {
-    font-size: 1em;
+.recipe-info {
+    width: 90%;
     display: flex;
-    gap: 1.25em;
-    color: black;
+    flex-direction: column;
+    gap: 0.25em;
+}
+
+.recipe-stats {
+    font-size: 0.9em;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    column-gap: 1em;
+    row-gap: 0.25em;
+    color: #4a554c;
 }
 
 .recipe-stats-box {
     display: flex;
-    gap: 0.3125em;
+    gap: 0.3em;
     align-items: center;
+    white-space: nowrap;
 }
 
 .pantry-info {
     width: 90%;
     height: 3.5714em;
     display: flex;
+    flex-direction: row;
     align-items: center;
     padding: 0.7143em;
-    gap: 0.7143em;  
+    gap: 0.7143em;
     background-color: #F1F2E9;
-    font-size: 1em;   
-    border-radius: 0.7143em; 
+    font-size: 1em;
+    border-radius: 0.7143em;
     border: 1px solid #D3D3D3;
 }
 

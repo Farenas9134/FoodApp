@@ -52,11 +52,11 @@ function Home() {
                 <div className="foodcard-stack">
                     <div className="card1">
                         <FoodCard 
-                            title='Chocolate Chip Cookies'
-                            image_url=''
+                            title='Browned Butter Chocolate Chip Cookies'
+                            image_url='https://handletheheat.com/wp-content/uploads/2021/10/brown-butter-chocolate-chip-cookie-SQUARE.png'
                             rating={4.5} 
-                            total_time={5.372846293} 
-                            servings='16 servings' 
+                            total_time={90}
+                            servings='25 servings' 
                             missing_ingredients={2} 
                             pantry_ratio= {0.9}
                             recipe_id={1}/>
@@ -64,7 +64,7 @@ function Home() {
                     <div className="card2">
                         <FoodCard
                             title='Chocolate Chip Cookies'
-                            image_url=''
+                            image_url='https://scontent-bos5-1.cdninstagram.com/v/t51.71878-15/960536711_3069677263371870_1689659461738990770_n.png?stp=dst-jpg_e35_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ig_cache_key=NDA1NTE1MDk3MTAyNjg5MTE3NQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuOTYwLnNkci5yZWd1bGFyX3Bob3RvLkMzLiFBYkNRdDdrSFZnRyJ9&_nc_ohc=MShx53gykykQ7kNvwG2mszC&_nc_oc=AdqsZBlro7_zY_LCvf_g6bHWiCEMhskv6xJ2TT2YD0t5Wtwl7BhteOCxgy4QtQTilzcZvw4KbcrUl06gXJOgHVFn&_nc_zt=23&_nc_ht=scontent-bos5-1.cdninstagram.com&_nc_gid=s_5OwnAgGzsfkWMyqYLXyA&_nc_ss=70789&_nc_ct=FQQlAhUKLDwVCBUCJQQAAAA&oh=00_AQWFwaEQeVTD5s4UJWdIvfLp-y49x9UvLLUNnWv1qvYMBg&oe=6B2E044A'
                             rating={4} 
                             total_time={5.372846293} 
                             servings='16 servings' 
@@ -75,7 +75,7 @@ function Home() {
                     <div className="card3">
                         <FoodCard
                             title='Chocolate Chip Cookies'
-                            image_url=''
+                            image_url='https://scontent-lga3-3.cdninstagram.com/v/t51.82787-15/741613595_17898628224516177_3048096867629263510_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ig_cache_key=MzkzMzI5OTE0MTA4NTQxMDYxMjE3ODk4NjI4MjIxNTE2MTc3.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNMSVBTLnhwaWRyLjEzMjAuc2RyLnZpZGVvX2RlZmF1bHRfY292ZXJfZnJhbWUuQzMuIUFiQ1FwQU5XZm9XIn0%3D&_nc_ohc=pcyytoSNB-QQ7kNvwEOyiMP&_nc_oc=AdpHYDJiis2DbQQZc-wSF2KBaJCGcgG4b-EM059W2FjS1DERQlSMAHtUcEMST7CllgNopbcFelTNASvwUcv4611_&_nc_zt=23&_nc_ht=scontent-lga3-3.cdninstagram.com&_nc_gid=vY3CV1ptf6_giOaOCLz2RA&_nc_ss=70b8c&_nc_ct=FQQlBhUKLDwVCBUEJQQAAAA&oh=00_AQW-y7EA4t5IdgnDQxqQmFnwrA6jJUDS0qRuAbvb20OQkw&oe=6B2E09EC'
                             rating={4} 
                             total_time={5.372846293} 
                             servings='16 servings' 
