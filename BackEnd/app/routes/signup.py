@@ -60,7 +60,7 @@ def signup_post():
     return jsonify({
         "message":"User created successfully",
         "user":{
-            "email": email,
-            "name": name
+            "email": new_user.email,
+            "name": new_user.name
         }
     }), 201

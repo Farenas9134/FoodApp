@@ -1,68 +1,40 @@
 import { useState } from "react";
 import { api, ApiError } from "../components/api"
-
+import IngredientSelector from "../components/IngredientSelector";
 
 function Pantry(){
-    type Ingredient = {
-        id: number,
-        name: string
-    }
+    // const [error, setError] = useState("");
+    // const [message, setMessage] = useState("");
+    // const [loading, setLoading] = useState(false);
 
-    type FoodCategory = {
-        id: number,
-        food_category: string,
-        ingredients: Ingredient[]
-    }
+    // async function handleSubmit(e: Parameters<NonNullable<React.ComponentProps<"form">["onSubmit"]>>[0]) {
+    //     e.preventDefault();
+    //     setError("");
+    //     setMessage("");
 
-    const [categories, setCategories] = useState<FoodCategory[]>([]);
-    const [error, setError] = useState("");
-    const [message, setMessage] = useState("");
-    const [loading, setLoading] = useState(false);
-
-    async function handleSubmit(e: Parameters<NonNullable<React.ComponentProps<"form">["onSubmit"]>>[0]) {
-        e.preventDefault();
-        setError("");
-        setMessage("");
-
-        setLoading(true);
+    //     setLoading(true);
         
-        try {
-            const data = await api<FoodCategory[]>("/categories");
+    //     try {
+    //         const data = await api<FoodCategory[]>("/categories");
 
-            setCategories(data);
+    //         setCategories(data);
 
-        } catch (error) {
-            if (error instanceof ApiError) {
-                setError(error.message);
-            } else {
-                setError("Something went wrong.");
-            }
-        } finally {
-            setLoading(false);
-        }
-    }
+    //     } catch (error) {
+    //         if (error instanceof ApiError) {
+    //             setError(error.message);
+    //         } else {
+    //             setError("Something went wrong.");
+    //         }
+    //     } finally {
+    //         setLoading(false);
+    //     }
+    // }
 
     return (
-        // Multiple select dropdown component
         <div>
-            {categories.map((category) => (
-            <div key={category.id}>
-                <label>{category.food_category}</label>
+            <h1> Pantry </h1>
 
-                <select multiple>
-                    <option value="">Select an ingredient</option>
-
-                    {category.ingredients.map((ingredient) => (
-                        <option
-                            key={ingredient.id}
-                            value={ingredient.id}
-                        >
-                            {ingredient.name}
-                        </option>
-                    ))}
-                </select>
-            </div>
-            ))}
+            <IngredientSelector />
         </div>
     )
 }
