@@ -1,3 +1,5 @@
+// @ts-ignore
+import "../css/IngredientSelector.css";
 import { useState, useEffect } from 'react';
 import { api, ApiError } from "../components/api"
 
@@ -7,19 +9,23 @@ type Ingredient = {
 }
 
 type FoodCategory = {
+    category: string,
     id: number,
-    food_category: string,
     ingredients: Ingredient[]
 }
 
-function IngredientSelector() {
+type IngredientSelectorProps = {
+  onSelectionChange: (ids: number[]) => void;
+};
+
+function IngredientSelector({onSelectionChange,}: IngredientSelectorProps) {
     const [categories, setCategories] = useState<FoodCategory[]>([]);
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
+    const [selectedIngredientIDs, setSelectedIngredientIDs] = useState<number[]>([]);
 
     useEffect(() => {
-        console.log("IngredientSelector mounted");
 
         async function fetchCategories() {
             setError("");
@@ -27,14 +33,10 @@ function IngredientSelector() {
             setLoading(true);
 
             try {
-                const data = await api<FoodCategory[]>("/categories");
-                console.log("API response:", data);
-                console.log("Is array:", Array.isArray(data));
+                const data = await api<{categories:FoodCategory[]}>("/categories");
 
-                setCategories(data);
+                setCategories(data.categories);
             } catch (error) {
-                console.error("Categories request failed:", error);
-                
                 if (error instanceof ApiError) {
                     setError(error.message);
                 } else {
@@ -49,25 +51,45 @@ function IngredientSelector() {
 
     }, []);
 
+    async function handleIngredientChange(
+        ingredientID: number,
+        checked: boolean
+    ) {
+        setSelectedIngredientIDs((prev) => {
+            // Keeps selections from other categories
+            const updatedIDs = checked
+                ? [...prev, ingredientID]
+                : prev.filter((id) => id !== ingredientID);
+            
+                onSelectionChange(updatedIDs);
+
+                return updatedIDs;
+        });
+    }
+
     return(
         <div>
+            <option value="">Select recipe ingredients</option>
+
             {categories.map((category) => (
-            <div key={category.id}>
-                <label>{category.food_category}</label>
+            <label key={category.id}>
+                <label>{category.category}</label>
 
-                <select multiple>
-                    <option value="">Select an ingredient</option>
-
+                <div className='ingredient-options'>
                     {category.ingredients.map((ingredient) => (
-                        <option
-                            key={ingredient.id}
-                            value={ingredient.id}
-                        >
+                        <label key={ingredient.id} className="ingredient-option">
+                            <input 
+                                type="checkbox"
+                                checked={selectedIngredientIDs.includes(ingredient.id)}
+                                onChange={(e) => 
+                                    handleIngredientChange(ingredient.id, e.target.checked)
+                                }
+                            />
                             {ingredient.name}
-                        </option>
+                        </label>
                     ))}
-                </select>
-            </div>
+                </div>
+            </label>
             ))}
         </div>
     )
