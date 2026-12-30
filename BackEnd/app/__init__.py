@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, request
 from flask import jsonify
 from flask_wtf.csrf import CSRFError
 from .extensions import db, migrate, login_manager, csrf
@@ -104,6 +104,7 @@ def create_app(test_config=None):
 
     @app.errorhandler(CSRFError)
     def handle_CSRFError(e):
+        print("CSRF FAIL:", request.method, request.path, dict(request.headers))
         return jsonify({
             "error": "CSRF validation failed",
             "detail": e.description,

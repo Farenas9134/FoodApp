@@ -7,6 +7,7 @@ import { Eye } from 'lucide-react';
 import { EyeClosed } from "lucide-react";
 
 import { Link } from 'react-router-dom';
+import { api, ApiError } from '../components/api';
 
 
 function SignUp() {
@@ -18,6 +19,7 @@ function SignUp() {
     const [showConfPassword, setShowConfPassword] = useState(false);
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+    const [message, setMessage] = useState("");
 
     // Avoids deprecated FormEvent
     // ComponentProps<"form"> gives all props a React form accepts
@@ -26,6 +28,7 @@ function SignUp() {
     async function handleSubmit(e: Parameters<NonNullable<React.ComponentProps<"form">["onSubmit"]>>[0]) {
         e.preventDefault();
         setError("");
+        setMessage("");
 
         // Ensuring passwords match
         if (password !== confirmPassword) {
@@ -37,11 +40,8 @@ function SignUp() {
 
         // Adding user to database by making a request to the signup route on the backend
         try {
-            const response = await fetch("/api/signup", {
+            const data = await api< {message:string; user:{email:string; name:string}} >("/signup", {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
                 body: JSON.stringify({
                     name,
                     email, 
@@ -49,18 +49,17 @@ function SignUp() {
                 }),
             });
 
-            const data = await response.json();
-
-            if (!response.ok) {
-                setError(data.message || "Unable to create an account, please try again later.");
-                return;
-            }
+            setMessage(data.message);
             
             // Redirecting to login page following a successful signup
             window.location.href = "/login";
         
-        } catch {
-            setError("Unable to connect. Please try again");
+        } catch (error) {
+            if (error instanceof ApiError) {
+                setError(error.message);
+            } else {
+                setError("Something went wrong.");
+            }
         } finally {
             setLoading(false);
         }

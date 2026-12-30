@@ -1,23 +1,13 @@
 import { useState } from "react";
 import { api, ApiError } from "../components/api"
-
+import IngredientSelector from "../components/IngredientSelector";
 
 function Pantry(){
-    type Ingredient = {
-        id: number,
-        name: string
-    }
-
-    type FoodCategory = {
-        id: number,
-        food_category: string,
-        ingredients: Ingredient[]
-    }
-
-    const [categories, setCategories] = useState<FoodCategory[]>([]);
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
+    const [ingredientIDs, setIngredientIDs] = useState<number[]>([]);
+    const [recipes, setRecipes] = useState("");
 
     async function handleSubmit(e: Parameters<NonNullable<React.ComponentProps<"form">["onSubmit"]>>[0]) {
         e.preventDefault();
@@ -27,9 +17,32 @@ function Pantry(){
         setLoading(true);
         
         try {
-            const data = await api<FoodCategory[]>("/categories");
+            // Temporarily adding ingredients to a user's pantry
+            const data = await api<{message:string}>("/pantry", {
+                method: "POST",
+                body: JSON.stringify({
+                    ingredients: ingredientIDs
+                }),
+            });
 
-            setCategories(data);
+            // console.log(ingredientIDs);
+            console.log(data.message);
+
+            // Fetching matched recipes
+            await api<{message:string}>("/pantry", {
+                method: "GET"
+            })
+
+            // Deleting ingredients from pantry
+            await api<{message:string}>("/pantry", {
+                method: "DELETE",
+                body: JSON.stringify({
+                    ingredients: ingredientIDs
+                }),
+            })
+
+            // SHOULD PROBABLY CHANGE FLOW SO 3 DIFFERENT ROUTES
+            // DON'T NEED TO BE CALLED
 
         } catch (error) {
             if (error instanceof ApiError) {
@@ -43,26 +56,19 @@ function Pantry(){
     }
 
     return (
-        // Multiple select dropdown component
         <div>
-            {categories.map((category) => (
-            <div key={category.id}>
-                <label>{category.food_category}</label>
+            <h1> Pantry </h1>
 
-                <select multiple>
-                    <option value="">Select an ingredient</option>
+            <IngredientSelector
+                onSelectionChange={setIngredientIDs} 
+            />
 
-                    {category.ingredients.map((ingredient) => (
-                        <option
-                            key={ingredient.id}
-                            value={ingredient.id}
-                        >
-                            {ingredient.name}
-                        </option>
-                    ))}
-                </select>
-            </div>
-            ))}
+            <form onSubmit={handleSubmit}>
+                <button type="submit" disabled={loading}>
+                    {loading ? "Retrieving recipes..." : "Submit ingredients"}
+                </button>
+            </form>
+                
         </div>
     )
 }
