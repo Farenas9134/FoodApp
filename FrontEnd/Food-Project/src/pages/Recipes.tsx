@@ -23,6 +23,7 @@ function displayRecipes(recipes: Recipe[]): Array<ReactElement> {
         recipe => 
             <li key={recipe.recipe_id} className="[--card-size:14px]">
                 <FoodCard 
+                    recipe={recipe}
                     title={recipe.title}
                     image_url={recipe.image_url}
                     rating={recipe.rating} 
@@ -206,7 +207,7 @@ function Recipes() {
     }
 
     return (
-        <div className="relative flex flex-col w-[80%] min-h-screen box-border mx-auto pt-[3%] gap-10 pb-[3%]">
+        <div className="relative flex flex-col min-h-screen box-border mx-auto pt-[3%] gap-10 pb-[3%]">
             
             {/* Link to submit a recipe */}
             <div className="flex flex-col w-fit mx-auto items-center gap-3">

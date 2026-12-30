@@ -17,9 +17,42 @@ def get_user():
         'message':f'hello {current_user.name}! Your id is {current_user.user_id}'
     }), 200
 
-@user_bp.route('/user/recipes', methods=['GET'])
+@user_bp.route('/user/created-recipes', methods=['GET'])
 @login_required
-def get_user_recipes():
+def get_user_created_recipes():
+    """
+    List the user's created recipes, most recently created first.
+
+    Auth: login required
+    Query: page, per_page
+    Returns: 200: {saved_recipes, total, pages, current_page, has_next, has_prev}
+    """
+    page = request.args.get('page', 1, type=int)
+    per_page = request.args.get('per_page', 10, type=int)
+
+    per_page = min(per_page, 100)
+
+    pagination = (
+        Recipe.query
+        .filter(Recipe.submitted_by == current_user.user_id)
+        .order_by(Recipe.created_at.desc())
+        .paginate(page=page, per_page=per_page, error_out=False)
+    )
+
+    recipes = [recipe.to_dict() for recipe in pagination.items]
+
+    return jsonify({
+        'created_recipes' : recipes,
+        'total': pagination.total,
+        'pages': pagination.pages,
+        'current_page': pagination.page,
+        'has_next': pagination.has_next,
+        'has_prev': pagination.has_prev
+    }), 200
+
+@user_bp.route('/user/saved-recipes', methods=['GET'])
+@login_required
+def get_user_saved_recipes():
     """
     List the user's saved recipes, most recently saved first.
 
@@ -259,6 +292,24 @@ def get_user_followings():
         'current_page': pagination.page,
         'has_next': pagination.has_next,
         'has_prev': pagination.has_prev
+    }), 200
+
+@user_bp.route('/user/saved-recipe-ids', methods=['GET'])
+@login_required
+def get_user_saved_recipe_ids():
+    """
+    Return all recipe_ids saved by the logged-in user.
+
+    Auth: login required
+    Returns: 200: {saved_ids: number[]}
+    """
+    stmt = db.select(SavedRecipes.recipe_id).where(
+        SavedRecipes.user_id == current_user.user_id
+    )
+    saved_ids = db.session.scalars(stmt).all()
+
+    return jsonify({
+        'saved_ids': saved_ids
     }), 200
 
 # TESTING ROUTE ONLY

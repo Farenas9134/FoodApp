@@ -333,10 +333,23 @@ class Recipe(db.Model):
         return recipe_ingredients
 
 class SavedRecipes(db.Model):
-    """A user's bookmark of a recipe, with the time it was saved."""
     __tablename__ = 'SavedRecipes'
+    __table_args__ = (
+        db.UniqueConstraint('user_id', 'recipe_id', name='uq_user_saved_recipe'),
+        db.Index('ix_saved_recipes_user_saved_at', 'user_id', 'saved_at'),
+    )
 
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.user_id', ondelete='CASCADE'), nullable=False)
-    recipe_id = db.Column(db.Integer, db.ForeignKey('recipes.recipe_id', ondelete='CASCADE'), nullable=False)
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey('user.user_id', ondelete='CASCADE'),
+        nullable=False,
+        index=True
+    )
+    recipe_id = db.Column(
+        db.Integer,
+        db.ForeignKey('recipes.recipe_id', ondelete='CASCADE'),
+        nullable=False,
+        index=True
+    )
     saved_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))

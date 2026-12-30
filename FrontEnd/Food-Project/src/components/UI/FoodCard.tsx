@@ -6,13 +6,17 @@ import cookies from "../../assets/foodPics/cookies.svg"
 import placeholder from "../../assets/icons/recipe_card_backup.png"
 import { FaStar, FaStarHalfAlt } from 'react-icons/fa';
 import { CiClock2 } from 'react-icons/ci'
-import { BiDish, BiSolidDoughnutChart } from 'react-icons/bi'
+import { BiBookmark, BiDish, BiSolidBookmark, BiSolidDoughnutChart } from 'react-icons/bi'
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 
 import RecipeCookTimeFormat from "../../utils/RecipeCookTimeFormat"
+import { Recipe } from "../../types/recipe";
+import { useAuth } from "../../pages/Auth";
+import { useSavedRecipes } from "../../contexts/SavedRecipesContext";
 
 interface FoodCardProps{
+    recipe?: Recipe;
     title: string;
     image_url: string;
     rating: number;
@@ -45,14 +49,38 @@ function RecipeRatingStars({ rating }: { rating: number}) {
 }
 
 function FoodCard(
-    { title, image_url, rating, total_time, servings, missing_ingredients, pantry_ratio, recipe_id}
+    { recipe, title, image_url, rating, total_time, servings, missing_ingredients, pantry_ratio, recipe_id}
     : FoodCardProps) {
     
     const [imgError, setImgError] = useState(false);
+    const [isTogglingSave, setIsTogglingSave] = useState(false);
     const navigate = useNavigate();
+    const { user } = useAuth();
+    const { isSaved: checkIsSaved, toggleSave } = useSavedRecipes();
+
+    const isSaved = checkIsSaved(recipe_id);
 
     const handleViewRecipe = () => {
-        navigate(`/recipe/${recipe_id}`);
+        navigate(`/recipe/${recipe_id}`, { state: { recipe } });
+    };
+
+    const handleToggleSave = async (e: React.MouseEvent) => {
+        e.stopPropagation();
+        if (isTogglingSave) return;
+
+        if (!user) {
+            navigate("/login");
+            return;
+        }
+
+        setIsTogglingSave(true);
+        try {
+            await toggleSave(recipe_id);
+        } catch (err) {
+            console.error("Failed to toggle saved recipe:", err);
+        } finally {
+            setIsTogglingSave(false);
+        }
     };
 
     return (
@@ -65,6 +93,24 @@ function FoodCard(
                     style={!imgError && image_url ? undefined : { padding: "12px", boxSizing: "border-box" }}
                     onError={() => setImgError(true)}
                 />
+                <button
+                    type="button"
+                    onClick={handleToggleSave}
+                    disabled={isTogglingSave}
+                    aria-label={isSaved ? "Unsave recipe" : "Save recipe"}
+                    title={isSaved ? "Saved" : "Save recipe"}
+                    className={`absolute top-2.5 right-2.5 p-2 rounded-full shadow-sm transition-colors cursor-pointer disabled:opacity-50 ${
+                        isSaved
+                            ? "bg-[#C1622D] hover:bg-[#a54f21] text-white"
+                            : "bg-[#FFFDF7]/90 hover:bg-[#FFFDF7] text-[#183C04]/80 hover:text-[#C1622D]"
+                    }`}
+                >
+                    {isSaved ? (
+                        <BiSolidBookmark className="w-4 h-4" />
+                    ) : (
+                        <BiBookmark className="w-4 h-4" />
+                    )}
+                </button>
             </div>
             <div className="recipe-info">
                 <div className="recipe-rating">

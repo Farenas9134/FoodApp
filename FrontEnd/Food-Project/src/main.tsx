@@ -4,9 +4,12 @@ import App from './App.tsx'
 // @ts-ignore
 import './css/global.css'
 import { AuthProvider } from './pages/Auth'
+import { SavedRecipesProvider } from "./contexts/SavedRecipesContext";
 
 createRoot(document.getElementById('root')!).render(
   <AuthProvider>
-    <App />
+    <SavedRecipesProvider>
+      <App />
+    </SavedRecipesProvider>
   </AuthProvider>,
 )

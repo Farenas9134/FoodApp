@@ -18,6 +18,7 @@
 }
 
 .image-frame {
+    position: relative;
     width: 100%;
     height: 15.625em;
     background-color: #e0ddd5;
@@ -37,6 +38,7 @@
 .recipe-rating {
     display: flex;
     gap: 0.3125em;
+    transform: translateY(2px);
 }
 
 .recipe-name {
@@ -63,7 +65,7 @@
 }
 
 .recipe-stats {
-    font-size: 0.9em;
+    font-size: 1.1em;
     display: flex;
     align-items: center;
     justify-content: flex-start;

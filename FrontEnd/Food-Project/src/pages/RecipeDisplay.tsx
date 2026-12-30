@@ -5,11 +5,12 @@ import { api, ApiError } from "../components/api";
 import { useAuth } from "../pages/Auth";
 import axios from "axios";
 import RecipeCookTimeFormat from "../utils/RecipeCookTimeFormat"
+import { useSavedRecipes } from "../contexts/SavedRecipesContext";
 
 //@ts-ignore
 import placeholder from "../assets/icons/recipe_card_backup.png"
 
-import { BiArrowBack, BiDish, BiDetail, BiLinkExternal, BiTagAlt } from "react-icons/bi";
+import { BiArrowBack, BiBookmark, BiDish, BiDetail, BiLinkExternal, BiSolidBookmark, BiTagAlt } from "react-icons/bi";
 import { FaStar, FaStarHalfAlt } from "react-icons/fa";
 import { CiClock2, CiViewList } from "react-icons/ci";
 import { PiChefHatThin } from "react-icons/pi";
@@ -58,6 +59,33 @@ function RecipeDisplay() {
 
     // Check is logged-in user matches recipe's submitter
     const isOwner = Boolean(user && recipe && Number(user.id) == Number(recipe.submitted_by))
+
+    const { isSaved: checkIsSaved, toggleSave } = useSavedRecipes();
+    const [isTogglingSave, setIsTogglingSave] = useState<boolean>(false);
+
+    const isSaved = recipe ? checkIsSaved(recipe.recipe_id) : false;
+
+    const handleToggleSave = async () => {
+        if (!recipe || isTogglingSave) return;
+
+        if (!user) {
+            navigate("/login");
+            return;
+        }
+
+        setIsTogglingSave(true);
+        try {
+            await toggleSave(recipe.recipe_id);
+        } catch (err) {
+            setError(
+                err instanceof ApiError
+                    ? err.message
+                    : "Failed to update saved recipe."
+            );
+        } finally {
+            setIsTogglingSave(false);
+        }
+    };
 
     const handleDelete = async () => {
         if (!recipe) return;
@@ -168,11 +196,32 @@ function RecipeDisplay() {
                         }
                         onError={() => setImgError(true)}
                     />
+
                     {recipe.category && (
                         <div className="absolute top-4 left-4 bg-[#FFFDF7]/90 text-[#183C04]/80 text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full shadow-sm">
                             {recipe.category}
                         </div>
                     )}
+
+                    {/* Save Recipe Icon Button */}
+                    <button
+                        type="button"
+                        onClick={handleToggleSave}
+                        disabled={isTogglingSave}
+                        aria-label={isSaved ? "Unsave recipe" : "Save recipe"}
+                        title={isSaved ? "Saved" : "Save recipe"}
+                        className={`absolute top-4 right-4 p-2.5 rounded-full shadow-sm transition-colors cursor-pointer disabled:opacity-50 ${
+                            isSaved
+                                ? "bg-[#C1622D] hover:bg-[#a54f21] text-white"
+                                : "bg-[#FFFDF7]/90 hover:bg-[#FFFDF7] text-[#183C04]/80 hover:text-[#C1622D]"
+                        }`}
+                    >
+                        {isSaved ? (
+                            <BiSolidBookmark className="w-5 h-5" />
+                        ) : (
+                            <BiBookmark className="w-5 h-5" />
+                        )}
+                    </button>
                 </div>
 
                 {/* Recipe details */}

@@ -17,6 +17,7 @@ function NavBar(){
                 <li><Link to="/recipes">Recipes</Link></li>
                 {/* <li><Link to="/community">Community</Link></li> */}
                 <li><Link to="/pantry">Pantry</Link></li>
+                <li><Link to="/saved-recipes">My Recipes</Link></li>
                 <li><Link to="/about">About Us</Link></li>
                 <li><Link to="/contact">Contact</Link></li>
             </ul>
