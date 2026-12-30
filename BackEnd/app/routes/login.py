@@ -203,10 +203,10 @@ def forgot_password():
         user.reset_token_expires = (datetime.now(timezone.utc) + timedelta(minutes=RESET_TOKEN_MINUTES))
         db.session.commit()
 
-        frontend = current_app.config.get("FRONTEND_ORIGIN", "https://localhost:5173")
+        frontend = current_app.config.get("FRONTEND_ORIGIN", "http://localhost:5173")
         print(f"Password reset link: {frontend}/reset-password?token={token}")
 
-        # For testing purposes, will replace with an email sending service
+        # For testing purposes, will replace with an email sending services
         # reset_link = f"http://localhost:5173/reset-password?token={token}"
         # print(f"Password reset link: {reset_link}")
 

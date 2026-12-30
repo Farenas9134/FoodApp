@@ -59,10 +59,14 @@ def add_to_user_pantry():
     if not ing_list:
         return jsonify({'message':'No ingredients provided', "details":"Refer to documentation for proper usage"}), 200
 
+    print(ing_list)
+
     try:
         # Fetch all requested ingredients that exist and are visible to user
         stmt = Ingredient.get_visible_for_user(current_user.user_id).where(Ingredient.id.in_(ing_list))
         valid_ingredients = db.session.scalars(stmt).all()
+
+        print(valid_ingredients)
 
         # Extract just valid IDs into a python set
         valid_ing_ids = {ing.id for ing in valid_ingredients}

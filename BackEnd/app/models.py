@@ -127,6 +127,28 @@ class Ingredient(db.Model):
     A food item with macros. Verified records are food staples; unverified
     records are custom foods owned by creator. Soft-deleted records stay in the DB so
     recipes that reference them don't break.
+
+    WHEN ADDING AN INGREDIENT YOU HAVE TO MANUALLY ADD THE FOOD CATEGORY ID. HOPEFULLY THIS
+    CAN BE CHANGED IN THE FUTURE. UNTIL THEN, ASSIGN THE CATEGORY ID BASED ON THE FOLLOWING TABLE:
+
+    id, category
+    1, fruits
+    2, vegetables
+    3, grains & cereals
+    4, bread & bakery
+    5, protein
+    6, dairy
+    7, legumes & beans
+    8, nuts & seeds
+    9, herbs
+    10, spices & seasonings
+    11, oils & fats
+    12, condiments & sauces
+    13, baking ingredients
+    14, sweeteners
+    15, pasta & noodles
+    16, beverages
+    17, other
     """
     __tablename__ = 'ingredient'
 

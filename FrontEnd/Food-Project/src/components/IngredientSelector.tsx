@@ -56,7 +56,7 @@ function IngredientSelector({onSelectionChange,}: IngredientSelectorProps) {
         checked: boolean
     ) {
         setSelectedIngredientIDs((prev) => {
-            // Keeps selections from other categories
+            // All checked ingredients are added to list
             const updatedIDs = checked
                 ? [...prev, ingredientID]
                 : prev.filter((id) => id !== ingredientID);
@@ -65,6 +65,8 @@ function IngredientSelector({onSelectionChange,}: IngredientSelectorProps) {
 
                 return updatedIDs;
         });
+
+        console.log(selectedIngredientIDs);
     }
 
     return(
