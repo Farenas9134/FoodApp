@@ -1,15 +1,17 @@
 // @ts-ignore
-import "../../css/navbar.css"
+import "../../css/navbar.css";
 // @ts-ignore
-import logo from "../../assets/icons/ReciKeep-logo.svg"
-import { Link } from 'react-router-dom'
+import logo from "../../assets/icons/ReciKeep-logo.svg";
+// @ts-ignore
+import profile from "../../assets/icons/profile.svg";
+import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { useState } from 'react';
 import { useAuth } from '../../pages/Auth';
  
 function NavBar(){
 
-    const {user, loading, logout } = useAuth();
+    const {user, loading, logout} = useAuth();
 
     if (user) {
          return (
@@ -29,8 +31,12 @@ function NavBar(){
             </ul>
             <ul>
                 {/* Link to profile page will replace */}
-                <Link to="/login" className="login">Log In</Link>
-                <Link to="/signup" className="signup">Sign Up</Link>
+                <Link to="/profile"> 
+                    <img src={profile}
+                    alt="Profile logo"
+                    width="50"
+                    height="50"/>
+                </Link>
             </ul>
         </nav>
     );

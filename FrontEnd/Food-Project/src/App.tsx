@@ -13,6 +13,7 @@ import RecipesSubmit from "./pages/RecipesSubmit";
 import RequireAuth from "./pages/RequireAuth";
 import Pantry from "./pages/Pantry";
 import Contact from "./pages/Contact";
+import Profile from "./pages/Profile";
 import SavedRecipes from "./pages/SavedRecipes";
 
 function App() {
@@ -36,7 +37,6 @@ function App() {
           <Route path="/recipes-submit" element={<RecipesSubmit/>}/>
           <Route path="/pantry" element={<Pantry/>}/>
           <Route path="/contact" element={<Contact/>}/>
-          <Route path="/saved-recipes" element={<SavedRecipes/>}/>
         </Routes>
       </BrowserRouter>
   );
