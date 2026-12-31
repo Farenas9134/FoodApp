@@ -37,6 +37,8 @@ function App() {
           <Route path="/recipes-submit" element={<RecipesSubmit/>}/>
           <Route path="/pantry" element={<Pantry/>}/>
           <Route path="/contact" element={<Contact/>}/>
+          <Route path="/profile" element={<Profile/>}/>
+          <Route path="/saved-recipes" element={<SavedRecipes/>}/>
         </Routes>
       </BrowserRouter>
   );
